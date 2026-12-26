@@ -1,6 +1,6 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.2
+# Virtual Robotic Cell Laboratory (VRCL) · v0.3
 
-Temple-focused teaching prototype that extends the original VRCL encyclopedia, 2D conceptual designer, and guided labs with **a real MuJoCo 3D workcell studio and an Epson RC+ deployment lesson**. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
+Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, a real MuJoCo 3D workcell studio, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
 ## Start the website
 
@@ -14,7 +14,7 @@ Open http://localhost:8000. Select **3D MuJoCo Studio**. Do not double-click lay
 
 ## Student workflow
 
-1. Open Encyclopedia to learn component selection, then create a schematic 2D concept if helpful.
+1. Open Encyclopedia to explore 13 component articles with actual industry video demonstrations, capabilities, model comparisons where applicable, integration, selection criteria, and a student design exercise. Then create a schematic 2D concept if helpful.
 2. Open the 3D studio. Load the example with SCARA, table, input tray, output fixture, free test part, conveyor, camera, cabinet and a sample guard.
 3. Add a component, select it in the list or scene, change x/y/z (meters), yaw and dimensions. Enable Drag placement to move a selected item in XY on its base-height plane. Apply placement to rebuild the MuJoCo model. Use the top and perspective camera views.
 4. Start physics, adjust J1/J2/J3/J4 targets, inspect actual joint values, contact pairs and the world-coordinate TCP, or play the illustrative jog demo. The test part is free and responds to gravity and physical contact. There is no automatic gripping or belt motion.
@@ -34,7 +34,8 @@ On macOS, use `mjpython open_mujoco.py example-cell.xml` if required for the nat
 
 ## Included files
 
-- index.html — retained original encyclopedia, conceptual designer and assignment navigation
+- index.html — lab home, conceptual designer and assignment navigation
+- encyclopedia.html, encyclopedia.js, encyclopedia-data.js, encyclopedia.css — expanded searchable video encyclopedia with 13 articles, 23 video placements (22 distinct videos), and individual deeply linkable article pages
 - layout.html, studio.css, studio.js, cell-model.js — metric 3D studio and MJCF generator
 - epson.html — six-step programming/physical integration guide
 - Epson_smoke_test.prg — non-motion SPEL+ sample
@@ -55,3 +56,11 @@ The earlier 2D JSON used pixel positions. It cannot be converted to metric place
 - Native MuJoCo 3.17.0: compiled example-cell.xml and stepped it for two seconds.
 - Headless Chromium: loaded the local website and embedded engine, ran/pause physics, drove the first joint, recorded a TCP observation, edited equipment coordinates, saved and reopened JSON, exported XML, added and removed equipment, changed view, accessed the Epson guide and downloaded the SPEL+ example. No browser page errors were reported in the smoke test.
 - Physical Epson robot/RC+ compilation is not tested.
+
+## Encyclopedia (v0.3)
+
+The new encyclopedia replaces the brief ten-entry reference with 13 substantially expanded articles. Epson industrial robots include three Epson America videos, five documented example models, capabilities, a model comparison table with direct product-page references, interfaces, design questions, and links to MuJoCo and RC+. The other entries cover grippers, vacuum, conveyors, feeders, sensors, vision, control systems, fixtures, guarding, benches, workpieces, and RC+ programming.
+
+Video cards use YouTube’s privacy-enhanced embedded video player on click and provide a direct source link. The media is externally hosted, requires internet access, and is not bundled; playback/embedding permissions may change. The text remains available when media is unavailable. Video source titles and URLs were researched from public results, but live YouTube playback was not verified in the test environment.
+
+Headless browser testing verified all 13 article routes, model comparison, search/category filters, iframe source creation, fallback links, cross-navigation, and a mobile layout without horizontal overflow. The existing embedded MuJoCo engine still passed model tests and loaded in the browser.
