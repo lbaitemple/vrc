@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.5
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.6
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,12 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.6: navigate to the selected narration section
+
+Changing **Listen to** now scrolls directly to the selected section heading, with an offset based on the actual floating Read aloud toolbar height. Selecting **Entire current page** returns to the introductory heading. Scrolling is smooth unless the browser requests reduced motion. The section selector remains usable while narration is playing: selecting a different section stops the old narration and navigates to the new section; press Play to listen. Section navigation also works without speech synthesis.
+
+For a minimal update on an already deployed V6.5 site, replace only `narration.js` and hard-refresh. The full archive versions the JavaScript asset reference across all pages to prevent stale caches.
 
 ## V6.5: floating Read aloud controls
 

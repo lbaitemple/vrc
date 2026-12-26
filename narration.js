@@ -54,7 +54,19 @@ function collect(){
  }
  return buildSections(found);
 }
-const main=document.querySelector('main');
+// Shared section-navigation helpers. A heading remains below the measured sticky
+// toolbar rather than disappearing beneath it, including at responsive widths.
+export function findSectionAnchor(sections,selected,fallback=null){
+ const section=selected==='all'?sections[0]:sections.find(s=>s.id===selected);
+ if(!section)return fallback;
+ const candidates=section.blocks.filter(b=>b.element?.isConnected).map(b=>b.element);
+ const heading=section.blocks.find(b=>b.heading>0&&b.element?.isConnected)?.element;
+ return heading||candidates[0]||fallback;
+}
+export function sectionScrollTop(elementTop,scrollY,toolbarHeight,gap=12){
+ return Math.max(0,Math.round(elementTop+scrollY-Math.ceil(toolbarHeight)-gap));
+}
+const main=typeof document!=='undefined'?document.querySelector('main'):null;
 if(main&&!document.querySelector('.vrcl-audio'))mount(main);
 function mount(main){
  const bar=E('section',null,'vrcl-audio');bar.setAttribute('aria-label','Read aloud');
@@ -102,7 +114,7 @@ function mount(main){
  function getSettings(){return {rate:Number(speed.value),voice:voices.find((v,i)=>(v.voiceURI||'voice-'+i)===voice.value)||null}}
  function show(s){
   if(highlight){highlight.classList.remove('vrcl-spoken-block');highlight=null}
-  const active=s.state==='playing'||s.state==='paused';play.textContent=s.state==='playing'?'Ⅱ Pause':s.state==='paused'?'▶ Resume':s.state==='finished'?'↻ Replay':'▶ Play';play.setAttribute('aria-label',s.state==='playing'?'Pause narration':s.state==='paused'?'Resume narration':'Play narration');stop.disabled=!active;prev.disabled=!active||s.index===0;next.disabled=!active||s.index>=s.total-1;scope.disabled=active;speed.disabled=s.state==='playing';voice.disabled=s.state==='playing';progress.max=Math.max(1,s.total);progress.value=s.state==='finished'?s.total:Math.min(s.index,s.total);statusText.classList.toggle('audio-error',s.state==='error');
+  const active=s.state==='playing'||s.state==='paused';play.textContent=s.state==='playing'?'Ⅱ Pause':s.state==='paused'?'▶ Resume':s.state==='finished'?'↻ Replay':'▶ Play';play.setAttribute('aria-label',s.state==='playing'?'Pause narration':s.state==='paused'?'Resume narration':'Play narration');stop.disabled=!active;prev.disabled=!active||s.index===0;next.disabled=!active||s.index>=s.total-1;scope.disabled=false;speed.disabled=s.state==='playing';voice.disabled=s.state==='playing';progress.max=Math.max(1,s.total);progress.value=s.state==='finished'?s.total:Math.min(s.index,s.total);statusText.classList.toggle('audio-error',s.state==='error');
   if(s.state==='playing'){
    if(s.item?.element?.isConnected){highlight=s.item.element;highlight.classList.add('vrcl-spoken-block')}
    statusText.textContent='Playing '+s.item.section+' · passage '+(s.index+1)+' of '+s.total+'.';
@@ -112,17 +124,33 @@ function mount(main){
   else statusText.textContent='Ready. Narration uses browser voices; some voices require internet access.';
   if(typeof ResizeObserver!=='function')measureToolbar();
  }
+ function navigateToSection(){
+  if(player&&player.state!=='idle')player.stop();
+  refreshScopes();
+  const target=findSectionAnchor(sections,scope.value,main.querySelector('h1')||main);
+  if(!target)return;
+  measureToolbar();
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const top=sectionScrollTop(target.getBoundingClientRect().top,window.scrollY,bar.getBoundingClientRect().height);
+  window.scrollTo({top,behavior:reduced?'auto':'smooth'});
+ }
+ scope.onchange=navigateToSection;
  if(!synth){
-  [play,stop,prev,next,scope,speed,voice].forEach(el=>el.disabled=true);
-  statusText.textContent='Read-aloud is not available in this browser. Try a browser with text-to-speech support; the written lab remains available.';
-  statusText.classList.add('audio-error');return;
+  [play,stop,prev,next,speed,voice].forEach(el=>el.disabled=true);
+  statusText.textContent='Speech playback is not available in this browser. The section selector still navigates the written lab.';
+  statusText.classList.add('audio-error');
+  window.addEventListener('vrcl-narration-view-change',()=>refreshScopes(true));
+  window.addEventListener('popstate',()=>refreshScopes(true));
+  window.addEventListener('load',()=>refreshScopes());
+  main.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')refreshScopes()},true);
+  return;
  }
  player=new NarrationPlayer(synth,(txt,settings)=>{
   const u=new SpeechSynthesisUtterance(txt);u.lang=settings.voice?.lang||'en-US';if(settings.voice)u.voice=settings.voice;u.rate=settings.rate||1;return u
  },show);
  refreshVoices();if(synth.addEventListener)synth.addEventListener('voiceschanged',refreshVoices);
  const reselect=()=>{save();if(player.state==='finished'||player.state==='error')player.stop()};
- speed.onchange=reselect;voice.onchange=reselect;scope.onchange=()=>{if(player.state!=='idle')player.stop()};
+ speed.onchange=reselect;voice.onchange=reselect;
  function viewKey(){return location.pathname+location.search+'|'+(document.querySelector('main>section:not(.hidden)')?.id||'')+'|'+(document.querySelector('[data-pane].active')?.dataset.pane||'')}
  lastView=viewKey();
  play.onclick=()=>{
