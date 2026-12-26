@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {defaultProject,Simulator} from './robot-core.js';
+import {footprint,frameConvert,makeSnapshot,emptyNotebook,validateNotebook,loadNotebook,appendSnapshot,saveNotebook} from './fundamentals-core.js';
+const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} ≠ ${b}`);
+const f=footprint([{x:0,y:0,w:2,d:1,yaw:90}]);approx(f.width_m,1);approx(f.depth_m,2);approx(f.area_m2,2);
+const base={x:-.36,y:0,z:.75,yaw:90},world=frameConvert('toWorld',[460,-200,105,90],base);
+approx(world[0],-.16);approx(world[1],.46);approx(world[2],.855);approx(world[3],-180);
+const local=frameConvert('toBase',world,base);[460,-200,105,90].forEach((v,i)=>approx(local[i],v));
+let p=defaultProject(),snap=makeSnapshot(p);
+assert.equal(snap.metrics.points,5);assert.equal(snap.metrics.reachable,5);assert.equal(snap.metrics.components,p.items.length);assert.equal(snap.metrics.cycle_s,null);assert.equal(snap.metrics.build_errors,0);
+let sim=new Simulator(p);sim.start();for(let i=0;i<10000&&sim.state==='running';i++)sim.tick(.025);assert.equal(sim.state,'finished');
+const done=makeSnapshot(p,sim);assert.ok(done.metrics.cycle_s>0);assert.equal(done.metrics.overlaps,sim.collisions.length);
+p.points.P9={name:'Impossible',pose:[900,0,100,0]};p.source='invalid';const changed=makeSnapshot(p);assert.equal(changed.metrics.points,6);assert.equal(changed.metrics.reachable,5);assert.ok(changed.metrics.build_errors>0);assert.equal(changed.metrics.cycle_s,null);
+const mem=new Map(),store={getItem:key=>mem.get(key),setItem:(key,v)=>mem.set(key,v)};
+assert.deepEqual(loadNotebook(store),emptyNotebook());appendSnapshot(store,snap);appendSnapshot(store,done);let n=loadNotebook(store);assert.equal(n.snapshots.length,2);n.stages.layout={done:true,note:'Layout exported'};n.targets.cycle_s='15';saveNotebook(store,n);assert.equal(loadNotebook(store).stages.layout.note,'Layout exported');assert.throws(()=>validateNotebook({format:'vrcl-design-notebook-v1'}));
+assert.throws(()=>validateNotebook({...n,snapshots:[snap,snap]}));console.log('Fundamentals: frame, bounds, snapshot, notebook tests passed.');

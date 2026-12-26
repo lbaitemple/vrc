@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.1
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.2
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,20 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.2: robotic cell fundamentals and design progress
+
+Start with **Fundamentals & progress** from the home page or navigation. This new lesson explains what makes up a robotic cell, X/Y/Z/U and joint coordinates, cell/world versus robot-base versus tool/TCP frames, physical engineering quantities (millimeters, meters, degrees, radians, seconds, Hz, kg, N, N·m, volts, amps, watts, pressure, tolerance and production rate), and the distinction between model results and actual equipment specifications. Interactive pose and frame conversion uses the same forward frame transform as the primary simulator; practice inputs do not modify studio projects. The component layout schematic and calculators are educational estimates.
+
+### Document an evolving design
+
+1. Open **Fundamentals → Design notebook**. Enter your project/team, task, part dimensions and masses, desired footprint, cycle time and placement tolerance. Use a numeric value in the footprint/cycle target fields; their units are already specified.
+2. In **Robot Programming Studio**, name the project and select **Capture design revision** to record a baseline. This includes equipment count, yaw-aware world XY bounding rectangle, model reach, point totals and IK reach checks, radial target extent and teaching build errors.
+3. Modify your layout or taught points, build and test. Capture another revision; if a matching program has finished, its virtual cycle time and proxy-overlap count are included. A changed configuration, incomplete or missing run leaves run metrics blank. A finished program is not itself proof of successful part transfer.
+4. Open the notebook and choose the baseline and candidate to compare both values and differences. Add revision notes and mark milestones documented only after writing evidence. Compare captured dimensions and cycle time with entered requirements. If the notebook is open in another tab, changes propagate through browser storage.
+5. Download **Export notebook JSON** for all requirements, milestones, and captures, or **Export comparison CSV** for the selected pair. Import a notebook on another browser or machine to continue. The same site origin shares one local notebook; there is no cloud sync or account. Keep separate notebooks for different designs by exporting and starting a new notebook. Save the original project and run evidence separately: notebook snapshots contain metrics, not the complete geometry or source program.
+
+The rectangle describes placed equipment only; it excludes swept volumes, operational clearance and formal safeguarding. Generic IK reach and overlap proxies cannot establish safety. Actual load, accuracy, repeatability, accepted cycle time and equipment layout must be measured and reviewed independently. The conceptual Cell Designer remains a pixel-based sketch; use the metric studios for measured layout.
 
 ## V6.1: Cartesian coordinate learning guide
 
