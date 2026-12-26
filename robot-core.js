@@ -1,10 +1,6 @@
 import {EXAMPLE,validateScene} from './cell-model.js';
-export const PROFILES={
- generic:{label:'650 mm teaching SCARA',reach:650,payload:null},
- gx4:{label:'GX4-350 inspired (350 mm)',reach:350,payload:4},
- gx8:{label:'GX8-650 inspired (650 mm)',reach:650,payload:8},
- t6:{label:'T6-B inspired (600 mm)',reach:600,payload:6}
-};
+import {HARDWARE_PROFILES} from './hardware-models.js';
+export const PROFILES={generic:{label:'650 mm teaching SCARA',reach:650,payload:null},...HARDWARE_PROFILES};
 const rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v+180)%360+360)%360-180;
 export const LIMITS=[[-150,150],[-150,150],[0,200],[-180,180]];
 export const INITIAL=[-35,75,20,-40];

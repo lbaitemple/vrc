@@ -1,6 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {CATALOG,newItem,validateScene} from './cell-model.js';
+import {mountHardwarePanel,PENDING_REPORT_KEY} from './hardware-panel.js';
+import {matchHardwareModel,validateDetection} from './hardware-models.js';
 import {PROFILES,LIMITS,INITIAL,copy,geom,fk,ik,world,local,baseOf,defaultProject,projectCheck,compile,Simulator,SAMPLE,IO_SAMPLE,jointOK,collision} from './robot-core.js';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],num=(x,n=1)=>Number(x).toFixed(n),rad=Math.PI/180;
 let project=defaultProject(),sim=new Simulator(project),breaks=new Set(),selectedPoint='P0',selectedObject='robot1',lastLine=-1,drawnLog='',diagnostics=[],dirty=false,sceneAPI=null,logOffset=0;
@@ -10,7 +12,7 @@ function lock(){if(sim.state==='running'||sim.state==='paused')throw Error('Stop
 function download(name,data,type='application/json'){let b=new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')}
 function syncSource(){project.source=$('source').value;project.name=$('projectName').value.trim()||'Untitled';project.q=sim.q.slice()}
-function setup(p){project=projectCheck(p);sim=new Simulator(project);breaks.clear();selectedPoint=Object.keys(project.points)[0]||'';selectedObject=baseOf(project.items).id;diagnostics=[];logOffset=0;lastLine=-1;drawnLog='';$('projectName').value=project.name;$('profile').value=project.profile;$('tool').value=project.tool;$('source').value=project.source;renderPoints();renderObjects();refreshJog();renderIO();renderGutter();sceneAPI?.rebuild();renderStatus();warn('Project ready. Model geometry and timing are teaching assumptions.')}
+function setup(p){project=projectCheck(p);sim=new Simulator(project);breaks.clear();selectedPoint=Object.keys(project.points)[0]||'';selectedObject=baseOf(project.items).id;diagnostics=[];logOffset=0;lastLine=-1;drawnLog='';$('projectName').value=project.name;$('profile').value=project.profile;$('tool').value=project.tool;$('source').value=project.source;renderPoints();renderObjects();refreshJog();renderIO();renderGutter();sceneAPI?.rebuild();renderStatus();warn('Project ready. Model geometry and timing are teaching assumptions.');renderHardwareRecord()}
 function reconfigure({reset=false}={}){syncSource();if(reset)project.q=INITIAL.slice();let old=sim;sim=new Simulator(project);if(!reset){sim.inputs=old.inputs.slice();sim.q=old.q.slice();}sceneAPI?.rebuild();refreshJog();renderPoints();renderIO();renderStatus();}
 function currentPose(){return fk(sim.q,sim.g)}
 function jog(q){lock();if(!jointOK(q))throw Error('Joint target outside teaching limits');sim.q=q.slice();project.q=q.slice();if(sim.held&&sim.part){let w=world(currentPose(),baseOf(project.items));Object.assign(sim.part,{x:w[0],y:w[1],z:w[2]-sim.part.h,yaw:w[3]})}let hit=collision(q,sim.g,project.items);warn(hit?'TCP/arm proxy overlaps '+hit:'Virtual jog updated.',!!hit);refreshJog();renderStatus();}
@@ -30,7 +32,7 @@ function build(){syncSource();let r=compile(project.source,project.points);diagn
 for(let [k,p] of Object.entries(PROFILES))$('profile').add(new Option(p.label,k));
 for(let [k,p] of Object.entries(CATALOG))$('objectType').add(new Option(p.label,k));
 all('[data-pane]').forEach(b=>b.onclick=()=>{all('[data-pane]').forEach(x=>x.classList.toggle('active',x===b));all('.pane').forEach(x=>x.classList.toggle('hidden',x.id!=='pane-'+b.dataset.pane))});
-$('profile').onchange=guarded(()=>{try{lock();project.profile=$('profile').value;reconfigure();warn('Profile changed. Re-teach points; check reach before running. Link lengths and limits are generic.')}catch(e){$('profile').value=project.profile;throw e}});
+$('profile').onchange=guarded(()=>{try{lock();project.profile=$('profile').value;reconfigure();renderHardwareRecord();warn('Profile changed. Re-teach points; check reach before running. Link lengths and limits are generic.')}catch(e){$('profile').value=project.profile;throw e}});
 $('tool').onchange=guarded(()=>{try{lock();let v=Number($('tool').value);geom(project.profile,v);project.tool=v;reconfigure();warn('Tool offset changed. Re-check all taught points.')}catch(e){$('tool').value=project.tool;throw e}});
 $('newProject').onclick=guarded(()=>{lock();if(confirm('Replace the current project with the example? Save it first if needed.'))setup(defaultProject())});
 $('saveProject').onclick=guarded(()=>{syncSource();download('vrcl-robot-project.json',projectCheck(project));warn('Project exported.')});
@@ -57,7 +59,7 @@ $('pause').onclick=()=>sim.pause();$('step').onclick=guarded(()=>{if(sim.state!=
 $('stop').onclick=()=>{sim.stop();refreshJog();renderStatus();};$('toggleBreak').onclick=guarded(()=>{let n=+$('breakLine').value;if(!Number.isInteger(n)||n<1||n>$('source').value.split('\n').length)throw Error('Enter an existing line number');breaks.has(n)?breaks.delete(n):breaks.add(n);renderGutter();warn('Breakpoints: '+([...breaks].sort((a,b)=>a-b).join(', ')||'none'))});
 $('clearLog').onclick=()=>{diagnostics=[];logOffset=sim.log.length;renderStatus()};
 $('exportTrace').onclick=()=>download('vrcl-trajectory.csv',csv([['virtual_s','source_line','J1_deg','J2_deg','J3_down_mm','J4_deg','TCP_X_mm','TCP_Y_mm','TCP_Z_mm','TCP_U_deg'],...sim.trace.map(r=>[r.time,r.line,...r.q,...r.pose])]),'text/csv');
-$('exportEvidence').onclick=guarded(()=>{syncSource();download('vrcl-virtual-run-evidence.json',{format:'vrcl-run-evidence-v1',project:project.name,profile:project.profile,tool_extension_mm:project.tool,program:project.source,points:project.points,layout:layoutData(),state:sim.state,virtual_time_s:sim.clock,executed_lines:sim.lines,logs:sim.log,proxy_overlaps:sim.collisions,trace_sample_count:sim.trace.length,trace:sim.trace.filter((r,i)=>i%Math.max(1,Math.ceil(sim.trace.length/180))===0||i===sim.trace.length-1).map(r=>({time:+r.time.toFixed(3),line:r.line,q:r.q.map(v=>+v.toFixed(3)),pose:r.pose.map(v=>+v.toFixed(3))})),inputs:sim.inputs,outputs:sim.outputs,part:sim.part,limitations:'Kinematic estimate; not Epson controller data, physical contact validation or safety approval.'});warn('Run evidence exported. Include your design explanation and actual RC+ validation separately.')});
+$('exportEvidence').onclick=guarded(()=>{syncSource();download('vrcl-virtual-run-evidence.json',{format:'vrcl-run-evidence-v1',project:project.name,profile:project.profile,hardware_identification:project.hardware_identification||null,tool_extension_mm:project.tool,program:project.source,points:project.points,layout:layoutData(),state:sim.state,virtual_time_s:sim.clock,executed_lines:sim.lines,logs:sim.log,proxy_overlaps:sim.collisions,trace_sample_count:sim.trace.length,trace:sim.trace.filter((r,i)=>i%Math.max(1,Math.ceil(sim.trace.length/180))===0||i===sim.trace.length-1).map(r=>({time:+r.time.toFixed(3),line:r.line,q:r.q.map(v=>+v.toFixed(3)),pose:r.pose.map(v=>+v.toFixed(3))})),inputs:sim.inputs,outputs:sim.outputs,part:sim.part,limitations:'Kinematic estimate; not Epson controller data, physical contact validation or safety approval.'});warn('Run evidence exported. Include your design explanation and actual RC+ validation separately.')});
 // Independent Three.js kinematic visualization; no MuJoCo dependency.
 function startScene(){
  const host=$('viewport'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xe8edf2);host.prepend(renderer.domElement);
@@ -94,6 +96,31 @@ function startScene(){
  $('viewTop').onclick=()=>fit(true);$('viewPersp').onclick=()=>fit();$('viewFit').onclick=()=>fit();
  return {rebuild,draw};
 }
-setup(project);try{sceneAPI=startScene()}catch(e){$('viewError').textContent='3D view unavailable: '+e.message+'. Programming and numeric simulation remain available.';warn('WebGL unavailable; use numeric controls or a WebGL-capable browser.',true)}
+
+function renderHardwareRecord(){
+ const n=$('hardwareProjectRecord');if(!n)return;const d=project.hardware_identification;
+ if(!d||typeof d.model!=='string'||typeof d.observed_at!=='string'){n.textContent='No identification snapshot attached to this project.';return;}
+ const mismatch=d.teaching_profile!==project.profile;
+ n.textContent=(d.source==='demo'?'DEMO snapshot: ':'Saved identification snapshot (not live): ')+d.model+' · '+d.observed_at+(mismatch?' · Current simulation profile differs.':' · Matched teaching profile only; not calibrated.');
+}
+function applyHardwareProfile(report,match,origin,ask=true){
+ lock();validateDetection(report);const checked=matchHardwareModel(report.robot.model,report.robot.type);
+ if(!checked||checked.id!==match.id||!PROFILES[checked.id])throw Error('No supported model match.');
+ if(ask&&!confirm('Apply '+checked.label+' to the virtual project? Existing layout and taught points remain, and may become unreachable. No physical settings are changed.'))throw Error('Profile application canceled.');
+ project.profile=checked.id;
+ project.hardware_identification={model:report.robot.model,type:report.robot.type,number:report.robot.number,source:report.source,origin,observed_at:report.observed_at,teaching_profile:checked.id};
+ $('profile').value=project.profile;reconfigure();renderHardwareRecord();
+ const unreachable=Object.values(project.points).filter(p=>{try{ik(p.pose,sim.g,sim.q);return false}catch{return true}}).length;
+ warn((report.source==='demo'?'DEMO model: ':'Reported model: ')+report.robot.model+' → '+checked.label+'. '+unreachable+' existing taught point(s) unreachable with teaching geometry. Re-teach and independently verify all physical points.',unreachable>0);
+}
+
+setup(project);
+const hardwarePanel=mountHardwarePanel($('hardwarePanel'),applyHardwareProfile);
+$('hardwareDetails').addEventListener('toggle',()=>{if($('hardwareDetails').open)hardwarePanel.check()});
+try{
+ const raw=sessionStorage.getItem(PENDING_REPORT_KEY);
+ if(raw){sessionStorage.removeItem(PENDING_REPORT_KEY);const pending=JSON.parse(raw);const match=matchHardwareModel(pending.report?.robot?.model,pending.report?.robot?.type);if(match){$('hardwareDetails').open=true;hardwarePanel.showReport(pending.report,'imported');applyHardwareProfile(pending.report,match,'imported',false);}}
+}catch(e){warn(e.message,true)}
+try{sceneAPI=startScene()}catch(e){$('viewError').textContent='3D view unavailable: '+e.message+'. Programming and numeric simulation remain available.';warn('WebGL unavailable; use numeric controls or a WebGL-capable browser.',true)}
 let last=performance.now(),lastUI=0,priorState=sim.state;
 function frame(now){let dt=Math.min(.10,(now-last)/1000);last=now;if(sim.state==='running'){let remaining=dt*Number($('rate').value);while(remaining>1e-6&&sim.state==='running'){let d=Math.min(.025,remaining);sim.tick(d,breaks);remaining-=d;}}if(priorState!==sim.state){if(sim.state!=='running')refreshJog();priorState=sim.state;renderStatus()}if(now-lastUI>100){renderStatus();lastUI=now}sceneAPI?.draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);

@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.5
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -10,7 +10,79 @@ Extract the ZIP and open a terminal inside its root (the directory containing in
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6: automatic Epson robot identification
+
+This edition preserves the V5 primary kinematic programming studio, MuJoCo physics backup, encyclopedia, five experiments and student assessment. It adds a **read-only, optional local Windows hardware bridge** for the installed Epson RC+ API. It does not operate the robot or upload a program. A local API session can affect controller ownership/connection; only use this prototype with an instructor-approved idle dedicated controller, with other controller sessions closed. Never use it during production or an active task.
+
+### Local Windows installation
+
+1. Extract this ZIP to a local folder on the designated Windows lab PC. Install Python 3, a compatible Epson RC+ 7.0 or 8.0 installation, and confirm that the RC+ API option/software key is enabled for the controller. Windows PowerShell 5.1 (.NET Framework) is required. Do not download or copy an untrusted DLL; use the installed vendor library.
+2. Following the laboratory's approved procedure, connect the controller's development-PC USB port, configure its USB profile in RC+ under PC-to-controller communications and verify that this is the intended physical controller. Close other controller sessions and ensure no task or movement is active. The bridge does not attempt to reverse-engineer USB, enumerate arbitrary USB devices, change controller configuration, or bypass passwords. If authentication is needed, use the approved RC+ setup; this bridge does not accept credentials.
+3. In the extracted site's root, run:
+
+```powershell
+py -3 bridge\serve.py
+```
+
+Alternatively double-click `bridge\start_bridge.bat`. The server binds to 127.0.0.1 only; open the printed local address, typically http://127.0.0.1:8000/hardware.html. If the expected installed DLL cannot be found, or several versions exist, explicitly pass the correct installed .NET Framework DLL:
+
+```powershell
+py -3 bridge\serve.py --api-dll "C:\path\to\RCAPINt2.dll"
+```
+
+- RC+ 8.0: the vendor program folder contains `API\Assembly\net462\RCAPINt2.dll`. Do not use the .NET 6 version with Windows PowerShell 5.1.
+- RC+ 7.0: the vendor installation contains `EXE\RCAPINet.dll`. The correct installed library and controller option are required.
+- If the installed API requires 32-bit Windows PowerShell, add `--x86` (on 64-bit Windows). If script execution is blocked by institutional policy, have lab IT review and authorize the script. The launcher does not override ExecutionPolicy. No Epson software is bundled.
+- If port 8000 is already occupied, choose `--port 8001` and open the address printed by the bridge.
+
+4. Open **Physical robot identification** (or expand the identification section in the programming studio). Verify the bridge status, confirm the idle/instructor approval checkbox, and select **Detect robot (read only)**. If one configured USB profile exists it is selected automatically; if multiple exist choose the intended profile. Robot number defaults to 1. The bridge reads the configured USB connection and queries the vendor API for this robot number. It rejects a virtual or nonmatching connection. It reports the exact model string, type, robot number, name and serial when available, and the timestamp. It releases its API instance when finished. This is a snapshot, not a continuous connected-state indicator.
+5. Compare the API-reported model with the actual robot's nameplate and approved documentation. If the model family/reach is recognized, click **Apply teaching profile**. Existing project, layout and points are retained when applying inside the studio; changing profile can make points unreachable. The exact hardware model is recorded separately from the approximate virtual profile. Save the project and re-teach/check points. An unmapped model displays its name without changing the profile.
+6. **Export identification report** saves a JSON snapshot. It can include a serial number; handle under lab policy. The studio's project and run evidence save a compact model-recognition summary (without serial). A static GitHub Pages site can import the JSON snapshot; imported data is not an independently verified live connection. For live identification run the full local site on the RC+ Windows PC. Browser-to-USB and cross-origin access to the bridge are intentionally not supported.
+
+### Demo before using hardware
+
+On macOS, Linux, or Windows, from the website root run:
+
+```bash
+python3 bridge/serve.py --demo
+```
+
+On Windows `py -3 bridge\serve.py --demo` also works. Open http://127.0.0.1:8000/hardware.html. The examples are **explicitly simulated** — robot 1 reports GX8-A652S, robot 2 reports an unsupported six-axis VT6L, and robot 3 reports GX4-A251S. A demo report is always labeled DEMO and never contacts the vendor API. Use it to test the UI, matching, unknown-model fallback, profile application, export and import.
+
+### Known teaching profile mappings
+
+The catalog maps the following documented arm-length model stems (including compatible letter option suffixes). These are conceptual SCARA profiles, not calibrated exact Epson kinematic models. Geometry, stroke, joint constraints, maximum speeds, payload/inertia verification, mounting orientation and safety must be independently validated. See the actual Epson documentation for the complete model designation. Other SCARA, six-axis and Cartesian models can be identified if the vendor API reports them, but no teaching profile is silently substituted.
+
+| Model stems | Catalog reach class (mm) | Nominal maximum payload class (kg) |
+|---|---:|---:|
+| GX4-A251 / A301 / A351 | 250 / 300 / 350 | 4 |
+| GX8-A452 / A552 / A652 | 450 / 550 / 650 | 8 |
+| T3-B401 | 400 | 3 |
+| T6-B602 | 600 | 6 |
+| LS3-B401 | 400 | 3 |
+| LS6-B502 / B602 / B702 | 500 / 600 / 700 | 6 |
+
+References:
+- [Epson RC+ 8.0 API manual](https://files.support.epson.com/far/docs/rc_pl_api80.pdf), especially installation, Connect, GetConnectionInfo, GetCurrentConnectionInfo, GetRobotInfo, and Dispose.
+- [Epson RC+ 7.0 API manual](https://files.support.epson.com/far/docs/epson_rc_pl_7.0_api_manual-rc700a_rc90_t%28r19%29.pdf).
+- [GX4 specification sheet](https://files.support.epson.com/far/docs/scara_gx4_robot_specification_sheet_cpd-62177_final.pdf); [GX8 550 mm product data](https://epson.com/For-Work/Robots/SCARA/GX8-SCARA-Robot---550mm/p/RGX8-A552SSTD).
+- [T-B series manual](https://files.support.epson.com/far/docs/e_T-B_Robot_r2.pdf); [LS3-B / LS6-B manual](https://files.support.epson.com/far/docs/epson_ls3-b_%26_ls6-b_robot_manual_%28r7%29.pdf).
+
+### Scope, security, and testing
+
+The bridge serves only the local copy of VRCL over loopback, accepts only validated integer connection/robot selections and an explicit acknowledgment, rejects foreign origins and hosts, has no CORS allowance and no arbitrary hardware-command endpoint. It invokes a fixed Windows PowerShell script with the installed vendor DLL selected at launch. Identification uses the documented API connection and information methods, and does not send movement, motor, I/O, upload, project/configuration or safety commands. The script uses no proprietary binary redistribution. Protect the local PC and the extracted files, and stop the bridge (Ctrl+C) when done. The acknowledgment is a classroom workflow check, not a safety-rated interlock.
+
+Node tests check 12 catalog profiles, unknown models, report validation and existing simulation and assessment functions; the Python test uses explicit demo responses and checks POST validation and foreign-origin denial. Browser tests verified demo detection, profile selection, unsupported-model rejection, and report import into a plain static site. **The real Windows/RC+ API path has not been executed or validated against a connected Epson controller**, because the development environment has no Windows RC+ installation or robot. The first physical test must be performed with the lab instructor and idle hardware; compare reported model with its nameplate and investigate any API/license/connection failure rather than treating it as a successful match.
+
+```bash
+node test_hardware.mjs
+python3 bridge/test_bridge.py
+node test_robot.mjs
+node test_assessment.mjs
+node test_model.mjs
+```
 
 ## V5: primary programming studio
 
