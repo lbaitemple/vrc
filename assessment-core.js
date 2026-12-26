@@ -1,6 +1,7 @@
 // Client-side formative assessment. Nothing here is a credential, gradebook or robot interlock.
 import {LABS,quizResult} from './labs-data.js';
 import {validateScene} from './cell-model.js';
+import {projectCheck,compile} from './robot-core.js';
 export const FORMAT='vrcl-lab-submission-v4', MAX_ARTIFACT=100000, MAX_NOTE=8000;
 export const blankStep=()=>({checks:[],response:'',answer:'',first:null,last:null,attempts:0,artifact:null,done:false});
 const sstr=(v,max)=>typeof v==='string'?v.slice(0,max):'';
@@ -14,6 +15,18 @@ export function inspectArtifact(spec,file){
  if(!spec)return {ok:true,details:[]};
  if(!file||typeof file.text!=='string'||file.text.length>MAX_ARTIFACT)return {ok:false,details:['Attach the requested evidence file.']};
  try{
+  if(spec.kind==='robotproject'){
+   if(!/\.json$/i.test(file.name))throw Error('Expected project JSON.');
+   let p=projectCheck(JSON.parse(file.text));let ok=Object.keys(p.points).length>=5;
+   return {ok,details:[(ok?'PASS — ':'REVISE — ')+Object.keys(p.points).length+' points; need at least five.','Project structure only; point accuracy and program quality require instructor review.']};
+  }
+  if(spec.kind==='robotrun'){
+   if(!/\.json$/i.test(file.name))throw Error('Expected run evidence JSON.');
+   let r=JSON.parse(file.text);if(r.format!=='vrcl-run-evidence-v1'||!Array.isArray(r.trace)||!Array.isArray(r.logs)||!Array.isArray(r.executed_lines))throw Error('Use Export run evidence in the primary robot studio.');
+   let positions=new Set(r.trace.filter(x=>Array.isArray(x.pose)&&x.pose.length===4&&x.pose.every(Number.isFinite)).map(x=>x.pose.slice(0,3).join(',')));
+   let checks=[r.state==='finished',Number.isFinite(r.virtual_time_s)&&r.virtual_time_s>0,positions.size>=3,r.logs.some(x=>x.text==='Virtual gripper picked up part'),r.logs.some(x=>x.text==='Virtual part released (no gravity model)')];
+   return {ok:checks.every(Boolean),details:['Finished run: '+(checks[0]?'YES':'NO'),'Positive estimated time: '+(checks[1]?'YES':'NO'),'Distinct trace positions: '+positions.size,'Virtual pickup / release logs: '+(checks[3]?'YES':'NO')+' / '+(checks[4]?'YES':'NO'),'File structure and reported events only; authenticity, correctness and safety require instructor review.']};
+  }
   if(spec.kind==='layout'){
    if(!/\.json$/i.test(file.name))throw Error('Expected a metric layout .json file.');
    let x=JSON.parse(file.text);if(x.format!=='vrcl-metric-v2'||x.units!=='m')throw Error('Use Save layout JSON in the 3D MuJoCo studio (metric v2 format).');

@@ -1,6 +1,6 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.4
+# Virtual Robotic Cell Laboratory (VRCL) · v0.5
 
-Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, a real MuJoCo 3D workcell studio, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
+Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
 ## Start the website
 
@@ -10,9 +10,33 @@ Extract the ZIP and open a terminal inside its root (the directory containing in
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Select **3D MuJoCo Studio**. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
 
-## Student workflow
+## V5: primary programming studio
+
+Open **Robot Programming Studio** (robot-studio.html). This is an original browser-based teaching environment, not a recreation of Epson's proprietary interface, compiler, controller or software. No physical controller is connected.
+
+- **Project:** choose the generic 650 mm SCARA or reach-inspired GX4-350, GX8-650 and T6-B profiles; edit the name and vertical tool extension. Save/open the independent JSON project. The published reach classes and payload ratings are not a validated geometry; all kinematic link lengths, joint limits, stroke and timing assumptions are generic.
+- **3D cell:** use perspective/top/fit, adjust metric equipment placement and dimensions, add/remove modeled components; export/import metric JSON. This matches the backup studio's equipment placement datum. The exchange does not transfer a controller, full robot model, motion program or calibrated points.
+- **Robot manager:** jog four SCARA joints, or enter a base-frame Cartesian target (X,Y,Z millimeters, U degrees). Teach, edit, test and delete named P0–P999 point records, export CSV. This is not the native Epson points format.
+- **Program editor:** type a supported SPEL+-style teaching program or load the virtual pick-and-place and I/O sorting examples. Build provides line-specific diagnostics; run/pause/resume/step/stop and toggle breakpoints by line number. Unsupported statements are rejected.
+- **Supported statements:** one Function main / Fend; Go, Move, Jump with named points; Motor On/Off (simulated), Power Low/High, Speed, Accel, SpeedS, AccelS; Wait seconds or Wait Sw(n) = On/Off; If Sw(n) = On/Off Then, Else, EndIf; On/Off n; Print a quoted string. Motor/power are virtual flags only. The simple dynamics-free runtime uses joint interpolation or sampled IK; Jump uses a gate path at upper Z. AccelS is recorded but not physically applied. Timing is illustrative. Virtual input waits time out at 30 virtual seconds.
+- **Virtual I/O:** input 1 simulates part presence. Output 1 closes/opens the teaching gripper; a modeled part is attached only within a 45 mm TCP proximity tolerance, with no gravity/force model. Input 2 and outputs 2/3 demonstrate a sorting decision.
+- **Run monitor:** estimated elapsed virtual time, executed lines, overlap warnings and logs. Proxy checks use simplified sampled centerline/box overlap and exclude fixture, tray and part; no swept-volume/contact or safety guarantee. Export the full trace CSV and compact JSON run evidence for Lab 5. The source .prg export is a draft for review only, never a hardware-ready file.
+- **Backup:** use MuJoCo Backup for rigid-body contacts, actuator response, gravity and MJCF export. The backup model is independent and has its original generic geometry, so motion, points and timing do not transfer exactly.
+- **External:** actual Epson RC+ software is required for OEM code compilation, licensed options, hardware project management, calibrated models/points, actual controller download/operation, vision, force, conveyor tracking, multitasking and real I/O/safety. Refer to the exact controller's documentation and approved Temple lab procedures.
+
+Official reference manuals: [Epson RC+ 8.0 User's Guide](https://files.support.epson.com/far/docs/epsonrc_pl_usersguide80.pdf) and [SPEL+ Language Reference (RC800)](https://files.support.epson.com/far/docs/spel_pl_ref80_rc800.pdf). This implementation was not validated on a physical Epson controller.
+
+Run core tests with Node.js (no dependency install required):
+
+```bash
+node test_robot.mjs
+node test_model.mjs
+node test_assessment.mjs
+```
+
+## Student workflow (MuJoCo backup and supervised Epson laboratory)
 
 1. Open Encyclopedia to explore 13 component articles with actual industry video demonstrations, capabilities, model comparisons where applicable, integration, selection criteria, and a student design exercise. Then create a schematic 2D concept if helpful.
 2. Open the 3D studio. Load the example with SCARA, table, input tray, output fixture, free test part, conveyor, camera, cabinet and a sample guard.
@@ -67,12 +91,13 @@ Headless browser testing verified all 13 article routes, model comparison, searc
 
 ## V4 — Guided experiments and formative assessment
 
-Open **Virtual experiments** on the main navigation. Four labs now have five ordered checkpoints each:
+Open **Virtual experiments** on the main navigation. Five labs now have five ordered checkpoints each:
 
 1. Pick-and-place workcell — requirements, part/tool selection, metric layout, two virtual TCP observations and throughput assessment.
 2. Sensor-based sorting — input requirements, two-destination layout, finite-state machine/I/O, CSV test traces, capacity assessment.
 3. Vision-guided inspection — sampling calculation, camera/workcell layout, result handshake, synthetic confusion-matrix metrics, actual inspection validation plan.
 4. Epson RC+ programming and integration — hardware identification, virtual non-motion SPEL+ exercise (or honest offline review), point plan, virtual test evidence, supervised physical readiness report.
+5. Virtual robot programming and commissioning — project setup, taught points, motion programming and debugging, completed virtual I/O pick-and-place evidence, physics backup and actual verification plan.
 
 Each checkpoint includes the manufacturing challenge and goal, explicit tasks, relevant encyclopedia/studio links, a multiple-choice or numerical knowledge check, a written response, an evidence upload where appropriate, and an instructor rubric criterion. The student must check all tasks, write an evidence response, master the knowledge check, and pass any structural evidence requirement before marking the checkpoint complete. Editing a completed checkpoint returns it to incomplete. A student identifier and all five completed checkpoints enable final submission. Questions support retries and report both first-attempt correctness and current mastery.
 
@@ -82,7 +107,7 @@ The 13 encyclopedia articles also contain an interactive self-check and link int
 
 Enter a name or instructor-assigned identifier plus an optional course/section. Progress is stored only in local browser storage for the current website origin and browser profile. Use **Download draft** to save a transferable JSON file; restore it using **Resume saved draft or submission** on the experiments page. Download completed submissions and a human-readable text report from **Review & submit**. Send through the course's approved submission channel (e.g., Canvas). This site does not submit anything automatically. On shared or public computers, download and preserve your work and reset the lab before leaving.
 
-For evidence, use the 3D studio's **Save layout JSON**, which exports metric v2 layouts. The assessment checks basic JSON structure, required equipment counts, distinguishable station locations, and distinct recorded TCP observations where required. The configurable test-case check verifies a CSV header and at least four rows with consistent columns; the SPEL+ smoke-test pattern recognizes only the narrow Function main / Print string / Fend exercise. These checks do not verify correctness of student conclusions, real performance, actual safety or compilation. Files are included as small text attachments (up to 100 KB per file); larger images, reports, or RC+ project archives can be submitted separately per the instructor.
+For evidence, use the 3D studio's **Save layout JSON**, which exports metric v2 layouts. The assessment checks basic JSON structure, required equipment counts, distinguishable station locations, and distinct recorded TCP observations where required. The configurable test-case check verifies a CSV header and at least four rows with consistent columns; the SPEL+ smoke-test pattern recognizes only the narrow Function main / Print string / Fend exercise. These checks do not verify correctness of student conclusions, real performance, actual safety or compilation. Lab 5 adds structural checks for the primary studio project and reported virtual pickup/release and completed-run evidence, not authenticity or safety validation. Files are included as small text attachments (up to 100 KB per file); larger images, reports, or RC+ project archives can be submitted separately per the instructor.
 
 ### Instructor use
 

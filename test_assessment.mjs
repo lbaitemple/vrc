@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {LABS,quizResult} from './labs-data.js';
 import {blankStep,inspectArtifact,eligibility,summarize,parseSubmission,FORMAT} from './assessment-core.js';
 import {EXAMPLE} from './cell-model.js';
-assert.equal(LABS.length,4);assert.equal(LABS.flatMap(l=>l.steps).length,20);
+assert.equal(LABS.length,5);assert.equal(LABS.flatMap(l=>l.steps).length,25);
 for(let lab of LABS)for(let step of lab.steps){let value=String(step.q.answer);assert.ok(quizResult(step.q,value));assert.ok(!quizResult(step.q,''));let r=blankStep();assert.ok(eligibility(step,r).length>0)}
 const lab=LABS[0],layoutStep=lab.steps[2],simStep=lab.steps[3];
 const pack=(items,pts=[])=>({name:'layout.json',text:JSON.stringify({format:'vrcl-metric-v2',units:'m',items,virtual_points:pts})});
