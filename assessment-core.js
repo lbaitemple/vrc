@@ -2,6 +2,7 @@
 import {LABS,quizResult} from './labs-data.js';
 import {validateScene} from './cell-model.js';
 import {projectCheck,compile} from './robot-core.js';
+import {calculate,DEFAULT_Q,POINTS,WRAP} from './scara-kinematics-core.js';
 export const FORMAT='vrcl-lab-submission-v4', MAX_ARTIFACT=100000, MAX_NOTE=8000;
 export const blankStep=()=>({checks:[],response:'',answer:'',first:null,last:null,attempts:0,artifact:null,done:false});
 const sstr=(v,max)=>typeof v==='string'?v.slice(0,max):'';
@@ -35,6 +36,26 @@ export function inspectArtifact(spec,file){
    if(spec.stations){let a=x.items.filter(o=>o.type==='tray'||o.type==='fixture'),unique=new Set(a.map(o=>[o.x,o.y,o.z].join(','))).size;checks.push({ok:unique>=spec.stations,text:unique+' distinct tray/fixture base positions; '+spec.stations+' required'})}
    if(spec.points){let p=(Array.isArray(x.virtual_points)?x.virtual_points:[]).filter(p=>p&&Array.isArray(p.world_mm)&&p.world_mm.length===3&&p.world_mm.every(Number.isFinite)&&Array.isArray(p.joints_display)&&p.joints_display.length===4&&p.joints_display.every(Number.isFinite));let unique=new Set(p.map(o=>o.world_mm.join(','))).size;checks.push({ok:unique>=spec.points,text:unique+' distinct recorded virtual TCP positions; '+spec.points+' required'})}
    return {ok:checks.every(x=>x.ok),details:checks.map(x=>(x.ok?'PASS — ':'REVISE — ')+x.text).concat('Structure and simple counts only; reach, geometry, motion, coordinate calibration and safety are not validated.')};
+  }
+  if(spec.kind==='scaraTrials'){
+   if(!/\.csv$/i.test(file.name))throw Error('Expected the SCARA trial CSV.');
+   let rows=parsedCSV(file.text.replace(/^\uFEFF/,'')),header=['Trial','Tool_mm','J1_deg','J2_deg','J3_down_mm','J4_deg','X_mm','Y_mm','Z_mm','U_deg','XY_radius_mm'];
+   if(rows.length<2||rows.length>201||rows[0].join(',')!==header.join(','))throw Error('Export the trial CSV using the interactive SCARA experiment.');
+   let valid=rows.slice(1).map((r,i)=>{
+    if(r.length!==header.length||!r[0].trim()||r.slice(1).some(v=>!v.trim()||!Number.isFinite(Number(v))))throw Error('Invalid SCARA trial row '+(i+2));
+    let [tool,...a]=r.slice(1).map(Number),q=a.slice(0,4),p=a.slice(4,8),radius=a[8],live=calculate(q,tool);
+    if(p.some((v,k)=>Math.abs(k===3?WRAP(v-live.pose[k]):v-live.pose[k])>.002)||Math.abs(radius-live.radius)>.002)throw Error('Kinematics mismatch in trial row '+(i+2));
+    return {tool,q,p}
+   });
+   const close=(a,b)=>Math.abs(a-b)<.002,zero=valid.filter(r=>close(r.tool,0));
+   let checks=[];
+   if(spec.mode==='joints'){
+    checks.push({ok:zero.some(r=>r.q.every((v,i)=>close(v,DEFAULT_Q[i]))),text:'worked example baseline recorded'});
+    for(let i=0;i<4;i++)checks.push({ok:zero.some(r=>r.q.every((v,k)=>k===i?!close(v,DEFAULT_Q[k]):close(v,DEFAULT_Q[k]))),text:'independent J'+(i+1)+' variation recorded'});
+   }else if(spec.mode==='points'){
+    for(let id of ['P1','P2','P3','P4'])checks.push({ok:zero.some(r=>r.p.every((v,i)=>i===3?Math.abs(WRAP(v-POINTS[id].pose[i]))<.002:close(v,POINTS[id].pose[i]))),text:id+' '+POINTS[id].name+' recorded'});
+   }else throw Error('Unknown SCARA evidence mode.');
+   return {ok:checks.every(x=>x.ok),details:['PASS — '+valid.length+' rows consistent with teaching-model FK and tool units.',...checks.map(x=>(x.ok?'PASS — ':'REVISE — ')+x.text),'Numerical consistency only; instructor checks reasoning and authenticity. No path, hardware or safety validation.']};
   }
   if(spec.kind==='csv'){
    if(!/\.csv$/i.test(file.name))throw Error('Expected a .csv file.');

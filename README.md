@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.2
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.3
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,19 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.3: Lab 6 — four-DOF SCARA kinematics
+
+Open **Virtual experiments → 4-DOF SCARA kinematics and physical relationships**. This new foundation lab has five formative checkpoints and the same instructor rubric/submission system as the other experiments. The linked interactive model is also accessible directly from the home page and Fundamentals.
+
+- The shared generic 650 mm model has L1 = 350 mm and L2 = 300 mm, H = 300 mm TCP reference height, and J3 slide travel = 0–200 mm downward. This is not calibrated Epson hardware.
+- Rotate J1/J2/J4 (degrees) and translate J3 (millimeters). The two views update with the physical link configuration, slide, tool extension, and heading. FK displays the actual equations and substitutions, in the robot-base frame. The world example uses the default base at (−0.36, 0, 0.75) m and zero yaw.
+- The worked example J1=0°, J2=90°, J3=50 mm, J4=−90°, tool extension=0 returns (X,Y,Z,U)=(350 mm, 300 mm, 250 mm, 0°). Try changing one joint at a time; compare ΔX/Y/Z/U.
+- Inverse kinematics uses the same teaching joint limits as the programming studio. Test both feasible branches, apply a result and compare the FK residual. Try an unreachable target (700 mm, 0, 250 mm, 0°).
+- Load the studio's original P0–P4 targets. Solve and record the approach/pick/place poses. The P1→P2 approach-to-pick Z change is 145 mm downward. The tool extension modifies TCP height.
+- Record trials and download the CSV for Lab 6 checkpoints. A trial contains all four joints, four pose values, tool extension and radius. Data stays in the current browser until exported. Lab 6 checks the trial CSV against the teaching FK, verifies the baseline plus all four independent joint variations, and checks for the four expected pick/place TCP poses. The instructor still checks actual reasoning and experimental authenticity.
+
+This is an independent virtual pose-geometry model; applying a pose does not plan a continuous path, model forces, check collisions, verify physical accuracy or issue hardware commands.
 
 ## V6.2: robotic cell fundamentals and design progress
 
@@ -187,13 +200,14 @@ Headless browser testing verified all 13 article routes, model comparison, searc
 
 ## V4 — Guided experiments and formative assessment
 
-Open **Virtual experiments** on the main navigation. Five labs now have five ordered checkpoints each:
+Open **Virtual experiments** on the main navigation. Six labs now have five ordered checkpoints each:
 
 1. Pick-and-place workcell — requirements, part/tool selection, metric layout, two virtual TCP observations and throughput assessment.
 2. Sensor-based sorting — input requirements, two-destination layout, finite-state machine/I/O, CSV test traces, capacity assessment.
 3. Vision-guided inspection — sampling calculation, camera/workcell layout, result handshake, synthetic confusion-matrix metrics, actual inspection validation plan.
 4. Epson RC+ programming and integration — hardware identification, virtual non-motion SPEL+ exercise (or honest offline review), point plan, virtual test evidence, supervised physical readiness report.
 5. Virtual robot programming and commissioning — project setup, taught points, motion programming and debugging, completed virtual I/O pick-and-place evidence, physics backup and actual verification plan.
+6. Four-DOF SCARA kinematics — joint and Cartesian relationship, FK, IK, pick/place poses and physical frame conversion.
 
 Each checkpoint includes the manufacturing challenge and goal, explicit tasks, relevant encyclopedia/studio links, a multiple-choice or numerical knowledge check, a written response, an evidence upload where appropriate, and an instructor rubric criterion. The student must check all tasks, write an evidence response, master the knowledge check, and pass any structural evidence requirement before marking the checkpoint complete. Editing a completed checkpoint returns it to incomplete. A student identifier and all five completed checkpoints enable final submission. Questions support retries and report both first-attempt correctness and current mastery.
 

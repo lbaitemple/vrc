@@ -169,6 +169,47 @@ export const LABS=[
  {id:'transfer',title:'Prepare verification and physics backup',goal:'Plan how to use the complementary tools without treating a virtual result as approval.',tasks:['Export metric layout JSON and open it in the MuJoCo backup for geometry/contact investigation if needed.','Read the Epson RC+ physical lab guide; list functions the primary studio does not implement.','Prepare a validation plan for the exact robot model, verified points, full source build, I/O and instructor-authorized physical testing.'],links:[l('MuJoCo physics backup','layout.html'),l('Epson RC+ physical lab','epson.html'),l('Optional automatic hardware identification','hardware.html')],prompt:'Describe your verification plan, limitations of each simulator, and what evidence is required before authorized physical operation.',q:mc('What must happen before a virtual draft can be used on the actual robot?',['Upload directly from VRCL','Verify and build in compatible RC+, independently teach points and follow instructor-approved safety/commissioning steps','Export the MuJoCo XML as robot code','Only change the playback rate'],1,'A VRCL draft is not hardware-ready; review and actual commissioning are separate.'),rubric:'Verification plan: sound allocation of primary simulator, backup physics and real RC+ verification; no claims of safety or approval.'}
  ]
 }
+,
+{
+ id:'scara-kinematics',number:6,title:'4-DOF SCARA kinematics and physical relationships',level:'Foundation',duration:'60–90 minutes',
+ description:'Explore three rotary joints and one linear slide, compute tool pose with forward kinematics, solve inverse kinematics, and record pick-and-place targets with a dedicated interactive SCARA experiment.',
+ requirement:'A generic SCARA has L1 = 350 mm, L2 = 300 mm, a TCP reference height H = 300 mm at zero slide and tool extension, and J3 downward travel of 0–200 mm. Investigate how X/Y/Z/U depend on J1/J2/J3/J4 before designing a robot workcell. Use only the virtual teaching model, not a physical controller.',
+ outcomes:['Distinguish 4-DOF joint coordinates from Cartesian TCP pose.','Explain coupled horizontal motion using link geometry and degree/radian conversion.','Compute and validate forward and inverse kinematics.','Record virtual pick/place poses with units and frame assumptions.','Identify the limits of geometric reach and virtual validation.'],
+ steps:[
+ {id:'dof',title:'Identify the four physical degrees of freedom',goal:'Relate independent robot motions to position and orientation.',
+ tasks:['Open the interactive SCARA page and load the Worked example. Identify the shoulder, elbow, vertical slide and wrist in the top/elevation views.','Identify the two link lengths in mm, slide travel in mm, and the joint units. Explain why U is an orientation (degrees), not a translation.','Use the single-joint change buttons or sliders to observe which TCP coordinates change. Return to the worked example before changing one joint independently.'],
+ links:[l('Interactive 4-DOF SCARA model','scara-kinematics.html#fk'),l('Coordinates and engineering units','fundamentals.html#coordinates')],
+ prompt:'Describe J1, J2, J3 and J4 and their units. Explain how each changes the tool pose and why 4 DOF does not imply four independent Cartesian translations.',
+ q:mc('Which joint is prismatic (linear)?',['J1 shoulder','J2 elbow','J3 vertical slide','J4 wrist'],2,'SCARA is R–R–P–R in this teaching model. J3 translates down in mm; the other three joints rotate in degrees.'),
+ rubric:'Physical understanding: identify four joints correctly, state units and explain coupled planar motion versus independent vertical and wrist motion.'},
+ {id:'fk',title:'Calculate forward kinematics',goal:'Predict the TCP from given joints, then verify with the interactive model.',
+ tasks:['Load the worked example J1=0°, J2=90°, J3=50 mm, J4=−90° and tool extension=0. Calculate X/Y/Z/U using the given geometry before checking the displayed calculations.','Record the baseline trial. Reset the worked example and change only J1, only J2, only J3, and only J4 in separate trials; record each result with a clear label.','Download the trial CSV with the baseline plus each of the four single-joint changes (at least five trial rows).'],
+ links:[l('Interactive FK and live equations','scara-kinematics.html#fk'),l('Record/export trials','scara-kinematics.html#records')],
+ artifact:{kind:'scaraTrials',mode:'joints',title:'Attach SCARA baseline and four independent joint trials (.csv)'},
+ prompt:'Show the worked example calculations and compare each independent joint change with the baseline. State which coordinates were affected and by how much. Include units.',
+ q:num('With J1=0°, J2=90° and L1=350 mm, what is X in mm?',350,'mm',.1,'X=350 cos(0°)+300 cos(90°)=350 mm.'),
+ rubric:'Forward kinematics: correct trigonometry, units, worked pose and controlled comparison of joint changes.'},
+ {id:'ik',title:'Solve inverse kinematics and test reach',goal:'Find feasible joint configurations corresponding to a desired Cartesian pose.',
+ tasks:['Set tool extension to 0 mm. Enter X=350, Y=300, Z=250 mm, U=0° and run Solve IK.','Apply each feasible elbow solution separately; compare joint angles and the FK residual. Explain how different joint angles may produce the same pose.','Try a target X=700, Y=0, Z=250 mm, U=0°. Use the geometric radius and joint limits to explain the rejection. Try an out-of-range Z as well.'],
+ links:[l('Interactive inverse kinematics','scara-kinematics.html#ik')],
+ prompt:'Record the feasible joint solutions, their TCP residuals, the rejected targets and the reason for each rejection. Explain why a reachable pose is not necessarily a safe path.',
+ q:num('What is the maximum nominal horizontal reach for L1=350 and L2=300 mm?',650,'mm',.1,'The fully extended planar links reach 350+300=650 mm. Joint limits, tool and obstacles impose additional constraints.'),
+ rubric:'Inverse kinematics: feasible branches, quantitative residual and correct interpretation of geometry/joint-limit rejection.'},
+ {id:'pick-place',title:'Teach virtual pick-and-place poses',goal:'Apply the kinematic relationships to process locations.',
+ tasks:['Reset tool extension to 0 mm. Load and solve P1 Pick approach, P2 Pick, P3 Place approach and P4 Place in the sequence table. Apply each feasible solution and record it with its point label.','Compare P1/P2 and P3/P4. Explain the required vertical slide travel, why X/Y/U stay constant within each approach pair, and how J4 compensates for horizontal joint orientation when U is fixed.','Download your point trial CSV with all four solved poses and attach it here. You can retain other trials in the same file.'],
+ links:[l('Pick-and-place pose exercise','scara-kinematics.html#sequence'),l('Robot programming studio','robot-studio.html')],
+ artifact:{kind:'scaraTrials',mode:'points',title:'Attach CSV with all four recorded pick/place poses (.csv)'},
+ prompt:'Record X/Y/Z/U plus J1/J2/J3/J4 for the four targets. Compute the vertical approach-to-pick displacement and discuss why geometric pose checks do not replace path testing.',
+ q:num('At zero tool extension, what is J3 for the pick point Z=105 mm?',195,'mm',.1,'J3=300−105=195 mm downward, 145 mm lower than the pick approach at Z=250 mm.'),
+ rubric:'Pick/place geometry: all four point records, correct joint/Cartesian units and vertical motion analysis.'},
+ {id:'frames',title:'Connect robot coordinates to the physical cell',goal:'Convert robot-base positions to world coordinates and document model limitations.',
+ tasks:['Using the default mounting origin (−0.36, 0, 0.75) m with zero yaw, calculate the world TCP for the worked example and P2. Compare with the displayed world calculation.','Increase tool extension by 20 mm from the worked example and calculate how Z changes at fixed joints. Explain how a real calibrated tool and base frame differ.','Explain why generic joint limits, link lengths, actual payload, obstacle clearance and robot-specific RC+ point verification need independent instructor validation.'],
+ links:[l('Frame conversion and design notebook','fundamentals.html#coordinates'),l('Physical RC+ lab','epson.html')],
+ prompt:'Provide your world conversion values in meters, effect of the tool extension, and a verification plan for the actual robot. Identify model predictions versus measurements.',
+ q:num('For P2 with local Z=105 mm and the base mounted at world Z=0.75 m, what is the world Z in meters?',.855,'m',.001,'Convert 105 mm to 0.105 m and add 0.75 m.'),
+ rubric:'Frame and physical reasoning: correct conversion, tool effect, limitations and appropriate independent hardware verification.'}
+ ]
+}
 
 ];
 export const quizResult=(q,value)=>{
