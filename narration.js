@@ -71,6 +71,12 @@ function mount(main){
  for(const value of [.75,1,1.15,1.3,1.5])speed.add(new Option(value+'×',String(value)));speed.value='1';
  voice.add(new Option('System default',''));
  const status=E('div',null,'audio-status'),progress=E('progress'),statusText=E('span','Ready. Choose Play to listen to the current page.');progress.max=1;progress.value=0;progress.setAttribute('aria-label','Read-aloud progress');statusText.setAttribute('role','status');statusText.setAttribute('aria-live','polite');status.append(progress,statusText);bar.append(heading,controls,options,status);main.before(bar);
+ // Match sticky sidebar and anchor offsets to the actual toolbar height,
+ // including wrapped mobile controls and changes in the playback status.
+ const measureToolbar=()=>document.documentElement.style.setProperty('--vrcl-audio-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
+ measureToolbar();
+ if(typeof ResizeObserver==='function'){const audioResizeObserver=new ResizeObserver(measureToolbar);audioResizeObserver.observe(bar);}
+ else window.addEventListener('resize',measureToolbar);
  let synth=null;try{if('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window)synth=window.speechSynthesis}catch{}
  let sections=[],voices=[],highlight=null,player=null,lastView='';
  const SETTINGS='vrcl-audio-preferences-v1';let preferences={rate:'1',voice:''};
@@ -104,6 +110,7 @@ function mount(main){
   else if(s.state==='finished')statusText.textContent='Playback finished. Choose Replay or another section.';
   else if(s.state==='error')statusText.textContent='Playback unavailable ('+s.error+'). Choose another installed English voice or try a different browser.';
   else statusText.textContent='Ready. Narration uses browser voices; some voices require internet access.';
+  if(typeof ResizeObserver!=='function')measureToolbar();
  }
  if(!synth){
   [play,stop,prev,next,scope,speed,voice].forEach(el=>el.disabled=true);

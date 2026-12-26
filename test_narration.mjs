@@ -21,7 +21,13 @@ player.start(q.slice(0,2));calls.at(-1).onend();calls.at(-1).onend();assert.equa
 player.start(q);calls.at(-1).onerror({error:'voice-unavailable'});assert.equal(player.state,'error');assert.equal(player.error,'voice-unavailable');player.stop();
 assert.equal(player.start([]),false);assert.equal(player.state,'idle');assert.ok(updates.length>10);
 for(const name of readdirSync('.').filter(n=>n.endsWith('.html'))){
- const s=readFileSync(name,'utf8');assert.equal((s.match(/src="narration\.js"/g)||[]).length,1,name+' read-aloud script');assert.equal((s.match(/href="narration\.css"/g)||[]).length,1,name+' read-aloud CSS');
+ const s=readFileSync(name,'utf8');assert.equal((s.match(/src="narration\.js(?:\?v=6\.5)?"/g)||[]).length,1,name+' read-aloud script');assert.equal((s.match(/href="narration\.css(?:\?v=6\.5)?"/g)||[]).length,1,name+' read-aloud CSS');
 }
 for(const name of ['index.html','encyclopedia.js','robot-studio.js'])assert.ok(readFileSync(name,'utf8').includes('vrcl-narration-view-change'));
+const css=readFileSync('narration.css','utf8'),js=readFileSync('narration.js','utf8');
+assert.match(css,/\.vrcl-audio\s*\{[^}]*position:sticky;[^}]*top:0;[^}]*z-index:1000/);
+assert.match(css,/scroll-padding-top:calc\(var\(--vrcl-audio-height/);
+assert.match(css,/\.enc-sidebar\s*\{\s*top:calc\(var\(--vrcl-audio-height/);
+assert.match(css,/\.lab-sidebar\s*\{\s*top:calc\(var\(--vrcl-audio-height/);
+assert.match(js,/ResizeObserver\(measureToolbar\)/);
 console.log('Narration: technical pronunciation, segmentation, section selection, playback/skip/pause/cancel/error, and all HTML page integration passed.');

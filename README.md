@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.4
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.5
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,12 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.5: floating Read aloud controls
+
+The shared audio toolbar stays at the top of the browser viewport once you scroll past it and returns to its normal position beneath the navigation bar when you scroll back up. The encyclopedia and experiment sticky sidebars are offset below the toolbar. In-page section anchors account for the toolbar height; small screens preserve all controls and permit internal scrolling if needed. The toolbar is hidden in printouts. The playback logic and voice requirements are unchanged.
+
+For a minimal update on an already deployed V6.4 GitHub Pages site, replace `narration.css` and `narration.js`, then hard-refresh. The full V6.5 archive also updates every page's narration asset query version to help avoid older cached copies.
 
 ## V6.4: audio playback / read aloud
 
