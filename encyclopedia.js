@@ -60,6 +60,6 @@ function showArticle(a){
  let related=section('related','Related components'),rel=el('div',{cls:'related-links'});for(let id of a.related){let r=ARTICLES.find(t=>t.id===id);if(r)rel.append(link(r.name,urlFor(id)))}related.append(rel);root.append(related);
  let sources=section('references','References and further reading'),ul=el('ul');for(let v of a.videos){let li=el('li');li.append(outside(v.title+' — '+v.publisher,'https://www.youtube.com/watch?v='+v.id));ul.append(li)}for(let r of a.sources){let li=el('li');li.append(outside(r.name,r.url));ul.append(li)}sources.append(ul,el('p',{cls:'quiet',text:'Descriptions are educational summaries. Consult the selected component’s datasheet, installation manual, and approved laboratory procedures before using physical equipment.'}));root.append(sources);renderNav();
 }
-function onFilter(){if(active){history.replaceState({},'', 'encyclopedia.html');showCatalog()}else showCatalog()}
+function onFilter(){if(active){history.replaceState({},'', 'encyclopedia.html');showCatalog()}else showCatalog();window.dispatchEvent(new Event('vrcl-narration-view-change'))}
 $('enc-search').addEventListener('input',onFilter);$('enc-category').addEventListener('change',onFilter);
 if(active)showArticle(active);else showCatalog();

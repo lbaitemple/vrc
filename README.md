@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.3
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.4
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,16 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.4: audio playback / read aloud
+
+Every top-level lab page now has a shared **Read aloud** toolbar below the header: home, Fundamentals, encyclopedia and individual articles, all experiment checkpoints and catalog, SCARA kinematics, primary robot studio, MuJoCo backup, Epson guide, and hardware identification.
+
+- **Play** reads the visible instructional text on the current page (or choose a section under **Listen to**). The current passage is outlined; progress indicates the current short passage.
+- **Pause / Resume** stops and restarts the current short passage. **Stop**, **Back**, and **Next** control playback, not the robot or the simulator. Playback is always initiated by a click, never automatically.
+- Set speaking speed and an available English browser voice. Settings are stored locally where storage is available. Voices depend on the browser and operating system; a local voice is preferred when available, but some platform voices may require internet service. No site-hosted audio files, API keys, or backend are needed.
+- The reader captures visible text when started: headings, paragraphs, table rows, quiz options, checklist tasks and diagram explanations. It omits hidden content, navigation, code blocks, live logs, form values, uploaded instructor review content, and selected hardware/runtime/evidence tables. Open a collapsed section before pressing Play to include it. Change a home tab, robot studio pane, or encyclopedia catalog filter to stop and refresh narration.
+- This uses browser speech synthesis, not recorded audio. Availability and pronunciation of symbols, acronyms, and equations vary with the voice; written content remains authoritative. If a browser cannot speak, the toolbar explains that the written lab remains available. The site does not transmit narration to a server of its own; online platform voices may use a vendor service.
 
 ## V6.3: Lab 6 — four-DOF SCARA kinematics
 

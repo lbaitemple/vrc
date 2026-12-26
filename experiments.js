@@ -94,7 +94,7 @@ function showSummary(lab,parent){
 }
 function reviewPage(){
  root.replaceChildren();let h=heading('Instructor review','Open one student submission to review checkpoint evidence, independently recalculate formative checks, assign rubric points and export a feedback record.');h.append(A('All experiments','experiments.html','button secondary'));
- let body=E('div','','review-root'),importPanel=E('section','','panel'),input=E('input','','',{type:'file',accept:'.json,application/json','aria-label':'Import student submission or draft'}),error=E('p','','inline-error'),reviewContent=E('div');
+ let body=E('div','','review-root'),importPanel=E('section','','panel'),input=E('input','','',{type:'file',accept:'.json,application/json','aria-label':'Import student submission or draft'}),error=E('p','','inline-error'),reviewContent=E('div','','',{id:'reviewContent','data-narration-ignore':''});
  importPanel.append(E('h2','Import student evidence'),E('p','Choose a VRCL student JSON submission or draft. It is processed locally in your browser, not uploaded to a server.'),input,error);body.append(importPanel,reviewContent);root.append(body);
  input.onchange=async()=>{try{error.textContent='';let f=input.files?.[0];if(!f)return;if(f.size>1500000)throw Error('File too large.');let raw=JSON.parse(await f.text()),sub=parseSubmission(raw);renderReview(sub,raw.status,reviewContent)}catch(e){reviewContent.replaceChildren();error.textContent=e.message}finally{input.value=''}};
 }

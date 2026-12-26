@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physical Robot Identification · VRCL</title><link rel="stylesheet" href="robot-studio.css"><link rel="stylesheet" href="hardware.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physical Robot Identification · VRCL</title><link rel="stylesheet" href="robot-studio.css"><link rel="stylesheet" href="hardware.css"><link rel="stylesheet" href="narration.css"></head>
 <body><header><div><a href="index.html" class="brand">Temple Virtual Robotic Cell Lab</a><span class="sub">Physical robot integration</span></div><nav><a href="fundamentals.html">Fundamentals</a><a href="index.html">Home</a><a href="robot-studio.html">Programming studio</a><a href="layout.html">MuJoCo backup</a><a href="epson.html">Epson RC+ physical lab</a></nav></header>
 <main class="hardware-page"><div class="heading"><div><h1>Physical robot identification</h1><p>Automatically read the robot model, distinguish a supported teaching profile, and prepare the virtual design for independent Epson RC+ verification.</p></div><span class="virtual-tag">READ ONLY · NO MOVEMENT OR UPLOAD</span></div>
 <div class="hw-workspace">
@@ -14,4 +14,4 @@ mountHardwarePanel(document.getElementById('hardwareHost'),(report,match,origin)
  if(!confirm('Open a new virtual studio session with '+match.label+'? Existing example points may be unreachable. Save any earlier studio project first.'))throw Error('Profile application canceled.');
  sessionStorage.setItem(PENDING_REPORT_KEY,JSON.stringify({report,origin}));location.href='robot-studio.html';
 });
-</script></body></html>
+</script><script type="module" src="narration.js"></script></body></html>
