@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.3
+# Virtual Robotic Cell Laboratory (VRCL) · v0.4
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, a real MuJoCo 3D workcell studio, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -64,3 +64,32 @@ The new encyclopedia replaces the brief ten-entry reference with 13 substantiall
 Video cards use YouTube’s privacy-enhanced embedded video player on click and provide a direct source link. The media is externally hosted, requires internet access, and is not bundled; playback/embedding permissions may change. The text remains available when media is unavailable. Video source titles and URLs were researched from public results, but live YouTube playback was not verified in the test environment.
 
 Headless browser testing verified all 13 article routes, model comparison, search/category filters, iframe source creation, fallback links, cross-navigation, and a mobile layout without horizontal overflow. The existing embedded MuJoCo engine still passed model tests and loaded in the browser.
+
+## V4 — Guided experiments and formative assessment
+
+Open **Virtual experiments** on the main navigation. Four labs now have five ordered checkpoints each:
+
+1. Pick-and-place workcell — requirements, part/tool selection, metric layout, two virtual TCP observations and throughput assessment.
+2. Sensor-based sorting — input requirements, two-destination layout, finite-state machine/I/O, CSV test traces, capacity assessment.
+3. Vision-guided inspection — sampling calculation, camera/workcell layout, result handshake, synthetic confusion-matrix metrics, actual inspection validation plan.
+4. Epson RC+ programming and integration — hardware identification, virtual non-motion SPEL+ exercise (or honest offline review), point plan, virtual test evidence, supervised physical readiness report.
+
+Each checkpoint includes the manufacturing challenge and goal, explicit tasks, relevant encyclopedia/studio links, a multiple-choice or numerical knowledge check, a written response, an evidence upload where appropriate, and an instructor rubric criterion. The student must check all tasks, write an evidence response, master the knowledge check, and pass any structural evidence requirement before marking the checkpoint complete. Editing a completed checkpoint returns it to incomplete. A student identifier and all five completed checkpoints enable final submission. Questions support retries and report both first-attempt correctness and current mastery.
+
+The 13 encyclopedia articles also contain an interactive self-check and link into the relevant guided lab.
+
+### Student use
+
+Enter a name or instructor-assigned identifier plus an optional course/section. Progress is stored only in local browser storage for the current website origin and browser profile. Use **Download draft** to save a transferable JSON file; restore it using **Resume saved draft or submission** on the experiments page. Download completed submissions and a human-readable text report from **Review & submit**. Send through the course's approved submission channel (e.g., Canvas). This site does not submit anything automatically. On shared or public computers, download and preserve your work and reset the lab before leaving.
+
+For evidence, use the 3D studio's **Save layout JSON**, which exports metric v2 layouts. The assessment checks basic JSON structure, required equipment counts, distinguishable station locations, and distinct recorded TCP observations where required. The configurable test-case check verifies a CSV header and at least four rows with consistent columns; the SPEL+ smoke-test pattern recognizes only the narrow Function main / Print string / Fend exercise. These checks do not verify correctness of student conclusions, real performance, actual safety or compilation. Files are included as small text attachments (up to 100 KB per file); larger images, reports, or RC+ project archives can be submitted separately per the instructor.
+
+### Instructor use
+
+Open **Instructor review** on the experiment page and import the student JSON. Review the original tasks, answers, written evidence, files and recalculated formative metrics. Assign 0–20 points for each of the five rubric criteria (100 points total), provide feedback, identify the reviewer and export the reviewed JSON. The review can also be printed. The suggested rubric bands are 18–20 strong evidence, 14–17 mostly meets, 10–13 partial, 0–9 insufficient. Instructor judgment determines final assessment. The site can be hosted on GitHub Pages without a backend; there is no login, secure exam mode, course roster, Canvas integration, central database, or authoritative gradebook. Submitted JSON and client-side scores are student-editable; treat them as formative evidence. Instructor review is local and works on one submission at a time; export it before leaving.
+
+### V4 verification
+
+- Automated Node tests: `node test_assessment.mjs` exercises all 20 knowledge checks, completion logic, layout/CSV/PRG validation, and import normalization. `node test_model.mjs` still passes the MuJoCo physics tests.
+- Browser smoke test: completed all five checkpoints in Lab 1, retried an incorrect response, checked tasks, attached layout evidence, saved and reopened progress, exported a submission, imported as instructor, graded all five criteria and exported a 90/100 review; opened every checkpoint in Labs 2–4, exercised encyclopedia self-check, verified responsive mobile layout, and loaded the embedded MuJoCo engine. No page errors in final test.
+- Physical robot, actual vision, PLC, moving conveyor or end-effector operations are not evaluated automatically. All physical operation requires separate instructor approval and model-specific procedures. Virtual assessment results never authorize operation.

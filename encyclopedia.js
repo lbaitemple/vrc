@@ -1,4 +1,5 @@
 import {ARTICLES} from './encyclopedia-data.js';
+import {COMPONENT_CHECKS} from './component-checks.js';
 const $=id=>document.getElementById(id);
 const tags=[...new Set(ARTICLES.map(a=>a.category))];
 const el=(tag,{cls='',text='',attrs={}}={})=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
@@ -36,7 +37,7 @@ function showArticle(a){
  let crumb=el('div',{cls:'breadcrumb'});crumb.append(link('Encyclopedia','encyclopedia.html'),document.createTextNode(' / '+a.category));
  root.append(crumb,el('h1',{text:a.name}),el('p',{cls:'subtitle',text:a.intro}));
  let action=el('div',{cls:'article-action'});action.append(link(a.labLabel,a.lab,'btn'));if(a.id==='epson')action.append(link('Epson RC+ deployment guide','epson.html','button secondary'));root.append(action);
- let toc=[['videos','Videos'],...(a.variants?[['models','Epson model comparison']]:[]),['capabilities','Capabilities'],['role','Cell placement'],['integration','Interfaces'],['design','Selection criteria'],['exercise','Student exercise'],['references','References']];
+ let toc=[['videos','Videos'],...(a.variants?[['models','Epson model comparison']]:[]),['capabilities','Capabilities'],['role','Cell placement'],['integration','Interfaces'],['design','Selection criteria'],['exercise','Student exercise'],['knowledge','Knowledge check'],['references','References']];
  let nav=el('nav',{cls:'article-toc',attrs:{'aria-label':'Article sections'}});nav.style.background='none';nav.style.paddingInline='0';for(let [id,s] of toc){let item=link(s,'#'+id);item.style.color='var(--cherry)';item.style.border='none';item.style.padding='0';nav.append(item)}root.append(nav);
  let videos=section('videos','Video demonstrations');videos.append(el('p',{cls:'article-video-note',text:'Select Play to load the video, or use the direct YouTube link. Internet access is required; the description remains available offline.'}));
  let grid=el('div',{cls:'video-grid '+(a.videos.length===1?'single':a.videos.length===3?'three':'')});a.videos.forEach(v=>grid.append(videoCard(v)));videos.append(grid);root.append(videos);
@@ -51,6 +52,11 @@ function showArticle(a){
  let interfaces=section('integration','Integration and interfaces');interfaces.append(definitions(a.integration));root.append(interfaces);
  let design=section('design','Engineering selection criteria');design.append(definitions(a.design));root.append(design);
  let exercise=section('exercise','Student design exercise'),ex=el('div',{cls:'exercise'});ex.append(el('h3',{text:'Apply the component to a cell'}),el('p',{text:a.exercise}));exercise.append(ex);root.append(exercise);
+ let self=COMPONENT_CHECKS[a.id];
+ if(self){let k=section('knowledge','Check your understanding'),box=el('div',{cls:'component-check'});box.append(el('p',{text:self.prompt,cls:'question-prompt'}));let selected=null,group=el('div',{cls:'component-options'});
+ self.options.forEach((op,i)=>{let label=el('label'),r=el('input',{attrs:{type:'radio',name:'component-quiz',value:String(i)}});r.onchange=()=>{selected=i;result.textContent='';result.className='component-feedback'};label.append(r,el('span',{text:op}));group.append(label)});
+ let button=el('button',{text:'Check answer',attrs:{type:'button'}}),result=el('div',{cls:'component-feedback',attrs:{role:'status'}});button.onclick=()=>{if(selected===null){result.className='component-feedback wrong';result.textContent='Select an answer first.';return}let correct=selected===self.correct;result.className='component-feedback '+(correct?'correct':'wrong');result.textContent=(correct?'Correct. ':'Not yet correct. ')+self.feedback;try{let key='vrcl-component-mastery-v4',saved=JSON.parse(localStorage.getItem(key)||'{}');saved[a.id]={mastered:correct};localStorage.setItem(key,JSON.stringify(saved))}catch{}};
+ box.append(group,button,result,el('p',{cls:'quiet',text:'This is a formative self-check. Practice again or apply this component in the guided experiment.'}),link('Apply your knowledge in the guided lab →','experiments.html?lab='+self.lab,'btn'));k.append(box);root.append(k)}
  let related=section('related','Related components'),rel=el('div',{cls:'related-links'});for(let id of a.related){let r=ARTICLES.find(t=>t.id===id);if(r)rel.append(link(r.name,urlFor(id)))}related.append(rel);root.append(related);
  let sources=section('references','References and further reading'),ul=el('ul');for(let v of a.videos){let li=el('li');li.append(outside(v.title+' — '+v.publisher,'https://www.youtube.com/watch?v='+v.id));ul.append(li)}for(let r of a.sources){let li=el('li');li.append(outside(r.name,r.url));ul.append(li)}sources.append(ul,el('p',{cls:'quiet',text:'Descriptions are educational summaries. Consult the selected component’s datasheet, installation manual, and approved laboratory procedures before using physical equipment.'}));root.append(sources);renderNav();
 }
