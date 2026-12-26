@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.1
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,16 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.1: Cartesian coordinate learning guide
+
+In Robot Programming Studio, open **Jog / Teach** or **Points**. The four labels now state the units, and **Explain X / Y / Z / U with a live diagram** shows the currently measured virtual TCP or selected taught point in top and side views. The Points table explicitly labels X/Y/Z in millimeters and U in degrees. Optionally enable **Robot-base axes (X/Y/Z)** in the 3D view: red X, green Y, blue Z.
+
+- **X/Y:** horizontal TCP coordinates relative to the virtual robot's base frame.
+- **Z:** height above the virtual base plane; increasing J3 (downward slide) lowers Z.
+- **U:** TCP orientation about the positive Z axis; 0° points along +X, +90° points along +Y in the teaching convention.
+- The default P1 (460, -200, 250, 0°) and P2 (460, -200, 105, 0°) have the same horizontal position and orientation; P2 is 145 mm lower.
+- Virtual base coordinates use millimeters; the workcell world uses meters, and actual Epson reference/tool coordinates require independent teaching and verification. The forward kinematic relationships shown are those of the generic teaching model, not a physical robot calibration.
 
 ## V6: automatic Epson robot identification
 
