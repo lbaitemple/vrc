@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {LABS,quizResult} from './labs-data.js';
 import {blankStep,inspectArtifact,eligibility,summarize,parseSubmission,FORMAT} from './assessment-core.js';
 import {EXAMPLE} from './cell-model.js';
@@ -20,4 +21,7 @@ let state={};for(let t of lab.steps){let r=blankStep();r.checks=t.tasks.map(()=>
 assert.equal(summarize(lab,state).complete,5);assert.equal(summarize(lab,state).firstCorrect,5);
 const imported=parseSubmission({format:FORMAT,lab_id:lab.id,student:{name:'Student'},steps:state});assert.equal(summarize(lab,imported.steps).complete,5);
 imported.steps.requirements.answer='500';assert.equal(summarize(lab,imported.steps).complete,4);
+assert.deepEqual([...LABS].sort((a,b)=>a.number-b.number).map(l=>l.number),[1,2,3,4,5,6]);
+assert.match(readFileSync('experiments.js','utf8'),/\[\.\.\.LABS\]\.sort\(\(a,b\)=>a\.number-b\.number\)/);
+assert.equal(LABS.find(l=>l.id==='scara-kinematics').number,6);
 console.log('All assessment data, objective scoring, structural checks and submission normalization tests passed.');

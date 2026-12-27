@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.6
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.7
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,10 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.7: order the experiment catalog by lab number
+
+The catalog now shows Labs 1–6 in numerical order. Lab 6 remains a foundational SCARA exercise recommended for students new to robot kinematics; its existing lab number, identifier, checkpoints, saved progress and assessment submissions remain unchanged. On an existing V6.6 deployment, replacing `experiments.js` and hard-refreshing is sufficient.
 
 ## V6.6: navigate to the selected narration section
 
