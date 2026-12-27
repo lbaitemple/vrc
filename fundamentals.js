@@ -1,5 +1,5 @@
-import {createFloatingPreview} from './floating-preview.js?v=6.11';
-import {mountCoordinateHelp} from './coordinates-help.js?v=6.11';
+import {createFloatingPreview} from './floating-preview.js?v=6.12';
+import {mountCoordinateHelp} from './coordinates-help.js?v=6.12';
 import {defaultLayout,geom,ik} from './robot-core.js';
 import {STAGES,METRICS,TARGETS,STORAGE_KEY,frameConvert,emptyNotebook,loadNotebook,saveNotebook,validateNotebook} from './fundamentals-core.js';
 const $=id=>document.getElementById(id),el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};

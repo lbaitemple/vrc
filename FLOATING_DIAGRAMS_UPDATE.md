@@ -1,22 +1,24 @@
-# V6.11 — Floating live diagrams
+# V6.12 — Scroll-safe, resizable floating diagram update
 
-## Update your existing VRCL GitHub Pages site
-1. Unzip the website-only update.
-2. Copy all its root website files over the corresponding files in the existing V6.10 vrc repository root (the directory with index.html). Commit and push.
-3. Once GitHub Pages publishes, hard-refresh the page (Mac: Cmd+Shift+R; Windows: Ctrl+Shift+R).
-4. Open Lab 0, scroll to “Try one joint at a time,” then press J1, J2, J3 or J4. The floating top and side diagrams and the TCP values should update immediately.
+## Install on the existing VRCL GitHub Pages site
 
-**No Apps Script or Google Sheet changes.** The update does not include or replace portal-config.js, your working portal deployment URL, login or gradebook. Lab 0 retains scara-kinematics and its existing progress/submission records. If installing the full archive instead, keep the configured portal-config.js.
+1. Unzip the website-only update and copy its files to the same repository root (the directory containing index.html), replacing matching files from V6.11. Commit and push.
+2. Wait for GitHub Pages to publish. Hard-refresh (Mac: Cmd+Shift+R; Windows: Ctrl+Shift+R).
+3. Open Robot Programming Studio, scroll past the program workspace until the footer is visible with the floating panel still present. Try Enlarge and Reset size, and drag the left edge of the panel.
+4. The other interactive pages use the same scroll-safe live preview.
 
-## How the preview works
-- Lab 0: top view (X/Y/U), side view (Z), current TCP and teal target for inverse kinematics. Target is distinct from actual TCP; reachability remains determined by the existing solver.
-- Fundamentals: top and side coordinate views, local TCP and transformed world values, including when the explanation is collapsed.
-- Robot Programming Studio: live 3D scene for joint jog, taught points, layout, I/O and running the program.
-- MuJoCo: live physics scene for component placement, joints, and simulation/demo.
-- Conceptual Cell Designer: current 2D arrangement as components are added, removed or moved, without altering the original board coordinates.
-- Where the original experiment is numerical only, results remain next to the relevant control.
+**No Apps Script or Google Sheet changes.** This patch does not include portal-config.js, so your working login URL stays intact. Existing Lab 0 (scara-kinematics) checkpoints, submissions and grades are unchanged. If installing the full archive instead, preserve your configured portal-config.js.
 
-The dock is a read-only preview; use the original controls to operate the virtual model. Automatic preview appears when a relevant diagram is out of view; it hides outside the related model section. Select Minimize / Expand, Original to return to the full diagram, or Keep live diagram visible next to the original view. Desktop reserves space at the right; smaller screens use a bottom dock. The Read aloud bar remains at the top.
+## Behavior and controls
 
-## Validation
-Existing model, robot, assessment, authentication, portal, fundamentals, SCARA and narration tests pass. Added preview visibility/integration tests (npm test). Headless Chromium checks verified SCARA J2/J3 updates, IK target, minimize/expand, mobile layout, Fundamentals pose changes, conceptual layout mirroring, program execution in the 3D studio and MuJoCo demo frames. The preview uses the same original model state and does not add a second physics engine. Live browser speech and a deployed Google Apps Script account were not needed for this website-only update.
+- The automatic preview stays visible once opened while its model remains available, even when scrolling past the interactive sections to the very bottom. This eliminates the previous feedback loop where closing the panel changed the page height and caused the panel to reopen.
+- Desktop: use Enlarge to increase the right-side width, Reset size for the standard width, or drag the handle on the left edge for a custom width. The handle can also be focused and resized with Left/Right arrows; Home/End select the minimum/maximum, and double-click resets the standard width.
+- On smaller screens and in the conceptual layout, Enlarge increases the bottom preview area. The page has enough bottom space for the last links and footer to scroll above the dock. The Read aloud bar remains at the top.
+- Minimize collapses the preview; Expand restores it. Original returns to the full diagram. The button near the original diagram can explicitly show or hide the floating preview.
+- The model continues running and the live diagram remains synchronized; this is a read-only mirror, not an additional model.
+
+All five interactive workspaces share these controls: Lab 0 (SCARA top and side views), Fundamentals (coordinate views), Robot Programming Studio (3D), MuJoCo (physics scene), and Conceptual Cell Designer (2D).
+
+## Tests
+
+Run npm test to verify the lab, grading, portal, audio and floating-preview regression tests. Floating-preview tests cover the stable open-state decision, viewport-relative width bounds, and page integration. Headless Chromium verification includes scrolling to the footer with the preview active, size/reset and drag/keyboard resize, and responsive bottom docks. No deployment or account changes are required.

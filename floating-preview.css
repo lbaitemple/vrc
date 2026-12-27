@@ -1,13 +1,13 @@
-/* Live diagrams sit below the sticky narration bar. Do not intercept the real controls. */
+/* Live diagrams sit below the sticky narration bar. The page remains the scroll container. */
 :root{--vrcl-preview-width:clamp(320px,25vw,420px);--vrcl-preview-height:0px}
-.vrcl-preview{position:fixed;box-sizing:border-box;z-index:900;right:12px;bottom:12px;width:var(--vrcl-preview-width);background:#fff;border:1px solid #b9c9d6;border-top:3px solid #9e1b34;border-radius:8px;box-shadow:0 5px 20px #17243429;color:#24364b;font:13px/1.35 system-ui,sans-serif;overflow:hidden}
+.vrcl-preview{position:fixed;box-sizing:border-box;z-index:900;right:12px;bottom:12px;width:var(--vrcl-preview-width);background:#fff;border:1px solid #b9c9d6;border-top:3px solid #9e1b34;border-radius:8px;box-shadow:0 5px 20px #17243429;color:#24364b;font:13px/1.35 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .vrcl-preview[hidden],.vrcl-preview [hidden]{display:none!important}
-.vrcl-preview-head{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:7px 9px;background:#f4f7fa;border-bottom:1px solid #dce2e8}
-.vrcl-preview-head strong{font-size:13px;color:#9e1b34;min-width:0}
-.vrcl-preview-actions{display:flex;gap:5px;flex:none}
+.vrcl-preview-head{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;flex:none;padding:7px 9px;background:#f4f7fa;border-bottom:1px solid #dce2e8}
+.vrcl-preview-head strong{font-size:13px;color:#9e1b34;min-width:0;flex:1 1 100px}
+.vrcl-preview-actions{display:flex;gap:5px;flex:none;flex-wrap:wrap;max-width:100%}
 .vrcl-preview button,.vrcl-preview-toggle{font:600 12px/1.25 system-ui,sans-serif;color:#24364b;background:white;border:1px solid #b9c9d6;border-radius:4px;padding:6px 8px;cursor:pointer;margin:0;white-space:nowrap}
-.vrcl-preview button:focus-visible,.vrcl-preview-toggle:focus-visible{outline:3px solid #1975bd;outline-offset:2px}
-.vrcl-preview-content{display:grid;gap:6px;padding:7px}
+.vrcl-preview button:focus-visible,.vrcl-preview-toggle:focus-visible,.vrcl-preview-grip:focus-visible{outline:3px solid #1680b9;outline-offset:-2px}
+.vrcl-preview-content{display:grid;align-content:start;gap:6px;padding:7px;min-height:0;overflow-y:auto;overscroll-behavior-y:auto}
 .vrcl-preview figure{min-width:0;margin:0;background:#f9fbfd;border:1px solid #dce2e8;border-radius:4px;overflow:hidden}
 .vrcl-preview figcaption{padding:3px 6px;font-weight:650;font-size:11px;color:#536579}
 .vrcl-preview canvas,.vrcl-preview .vrcl-dom-mirror{display:block;width:100%;height:230px;background:#f9fbfd}
@@ -16,29 +16,42 @@
 .vrcl-preview .vrcl-dom-mirror>div{position:absolute;transform-origin:top left;max-width:none!important;max-height:none!important;margin:0!important;pointer-events:none}
 .vrcl-preview-metrics{padding:4px 7px;background:#eaf2f7;border-radius:4px;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .vrcl-preview-toggle{display:inline-block;max-width:100%;margin:5px 0;color:#9e1b34}
+/* The footer and the last interactive controls can scroll entirely above a bottom dock. */
 html.vrcl-preview-bottom{scroll-padding-bottom:calc(var(--vrcl-preview-height) + 12px)}
 body.vrcl-preview-bottom{padding-bottom:calc(var(--vrcl-preview-height) + 12px)}
+.vrcl-preview-grip{position:absolute;z-index:2;left:0;top:0;bottom:0;width:10px;cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:center;background:#d6e0eaaa;border-right:1px solid #b9c9d6}
+.vrcl-preview-grip-mark{height:38px;width:4px;border-left:1px solid #64788a;border-right:1px solid #64788a;border-radius:2px}
+.vrcl-preview-grip:hover,.vrcl-preview-grip:focus-visible{background:#bfd4e4}
+body.vrcl-preview-resizing,body.vrcl-preview-resizing *{cursor:ew-resize!important;user-select:none!important}
 @media(min-width:1180px){
- .vrcl-preview:not(.vrcl-preview-shelf){top:calc(var(--vrcl-audio-height,0px) + 12px);bottom:auto;max-height:calc(100dvh - var(--vrcl-audio-height,0px) - 24px);overflow-y:auto}
+ .vrcl-preview:not(.vrcl-preview-shelf):not(.vrcl-preview-minimized){top:calc(var(--vrcl-audio-height,0px) + 12px);bottom:auto;max-height:calc(100dvh - var(--vrcl-audio-height,0px) - 24px);padding-left:10px}
  body.vrcl-preview-side>main{width:calc(100% - var(--vrcl-preview-width) - 28px)!important;max-width:none!important;margin-left:0!important;margin-right:auto!important;min-width:0!important}
- .vrcl-preview[data-count="2"]:not(.vrcl-preview-shelf) canvas{height:clamp(115px,calc((100dvh - var(--vrcl-audio-height,0px) - 150px)/2),220px)}
- .vrcl-preview[data-count="1"]:not(.vrcl-preview-shelf) canvas{height:clamp(160px,35dvh,330px)}
+ .vrcl-preview[data-count="2"]:not(.vrcl-preview-shelf) canvas{height:clamp(105px,calc((100dvh - var(--vrcl-audio-height,0px) - 180px)/2),min(340px,calc(var(--vrcl-preview-width)*.66)))}
+ .vrcl-preview[data-count="1"]:not(.vrcl-preview-shelf) canvas{height:max(130px,min(calc(var(--vrcl-preview-width)*.76),calc(100dvh - var(--vrcl-audio-height,0px) - 150px)))}
  .vrcl-preview.vrcl-preview-minimized{width:auto;top:auto!important;bottom:12px!important}
- /* The metric layout's two sidebars otherwise crowd its 3D source after docking. */
+ /* Respect the width actually left for controls, not just the browser width. */
  body.vrcl-preview-side .studio{grid-template-columns:180px minmax(0,1fr)}
  body.vrcl-preview-side .studio>.inspector{grid-column:1/-1}
  body.vrcl-preview-side .studio>.inspector .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.vrcl-preview-narrow-main .workspace,body.vrcl-preview-narrow-main .kin-layout,body.vrcl-preview-narrow-main .ik-grid,body.vrcl-preview-narrow-main .anatomy,body.vrcl-preview-narrow-main .split,body.vrcl-preview-narrow-main .calc-grid{grid-template-columns:minmax(0,1fr)}
+ body.vrcl-preview-narrow-main .program-panel{grid-row:3}
+ body.vrcl-preview-narrow-main .coverage{grid-template-columns:1fr}
+ body.vrcl-preview-narrow-main .studio{grid-template-columns:minmax(0,1fr)}
+ body.vrcl-preview-narrow-main .studio>.inspector .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:1179px){
- .vrcl-preview{left:8px;right:8px;bottom:6px;width:auto;max-height:46dvh;overflow-y:auto}
+ .vrcl-preview{left:8px;right:8px;bottom:6px;width:auto;height:max(105px,min(340px,42dvh,calc(100dvh - var(--vrcl-audio-height,0px) - 92px)))}
+ .vrcl-preview.vrcl-preview-large{height:max(105px,min(520px,63dvh,calc(100dvh - var(--vrcl-audio-height,0px) - 92px)))}
  .vrcl-preview[data-count="2"] .vrcl-preview-content{grid-template-columns:repeat(2,minmax(0,1fr))}
  .vrcl-preview-metrics{grid-column:1/-1}
- .vrcl-preview canvas,.vrcl-preview[data-count="2"] canvas{height:clamp(92px,22dvh,180px)}
- .vrcl-preview .vrcl-dom-mirror{height:clamp(92px,22dvh,180px)}
+ .vrcl-preview canvas,.vrcl-preview[data-count="2"] canvas,.vrcl-preview .vrcl-dom-mirror{height:clamp(85px,22dvh,180px)}
+ .vrcl-preview.vrcl-preview-large canvas,.vrcl-preview.vrcl-preview-large .vrcl-dom-mirror{height:clamp(100px,40dvh,350px)}
  .vrcl-preview.vrcl-preview-minimized{left:auto}
 }
-.vrcl-preview-shelf{left:auto;right:12px;bottom:10px;width:min(520px,calc(100vw - 24px));max-height:40dvh;overflow-y:auto}
+.vrcl-preview-shelf{left:auto;right:12px;bottom:10px;width:min(520px,calc(100vw - 24px));height:max(105px,min(330px,40dvh,calc(100dvh - var(--vrcl-audio-height,0px) - 92px)))}
+.vrcl-preview-shelf.vrcl-preview-large{width:min(920px,calc(100vw - 24px));height:max(105px,min(520px,63dvh,calc(100dvh - var(--vrcl-audio-height,0px) - 92px)))}
 .vrcl-preview-shelf canvas,.vrcl-preview-shelf .vrcl-dom-mirror{height:clamp(90px,24dvh,210px)}
-.vrcl-preview-minimized{width:auto;max-width:calc(100vw - 16px)}
+.vrcl-preview-shelf.vrcl-preview-large canvas,.vrcl-preview-shelf.vrcl-preview-large .vrcl-dom-mirror{height:clamp(100px,40dvh,390px)}
+.vrcl-preview.vrcl-preview-minimized{width:auto;height:auto;max-width:calc(100vw - 16px)}
 .vrcl-preview-minimized .vrcl-preview-head{border:0}
 @media print{.vrcl-preview,.vrcl-preview-toggle{display:none!important}body.vrcl-preview-bottom{padding-bottom:0!important}body.vrcl-preview-side>main{width:auto!important}}

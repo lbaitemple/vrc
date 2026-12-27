@@ -1,4 +1,4 @@
-import {createFloatingPreview} from './floating-preview.js?v=6.11';
+import {createFloatingPreview} from './floating-preview.js?v=6.12';
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import loadMujoco from './vendor/mujoco.js';

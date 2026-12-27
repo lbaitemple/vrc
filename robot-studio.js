@@ -1,10 +1,10 @@
-import {createFloatingPreview} from './floating-preview.js?v=6.11';
+import {createFloatingPreview} from './floating-preview.js?v=6.12';
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {CATALOG,newItem,validateScene} from './cell-model.js';
 import {mountHardwarePanel,PENDING_REPORT_KEY} from './hardware-panel.js';
 import {matchHardwareModel,validateDetection} from './hardware-models.js';
-import {mountCoordinateHelp,AXIS_HELP} from './coordinates-help.js?v=6.11';
+import {mountCoordinateHelp,AXIS_HELP} from './coordinates-help.js?v=6.12';
 import {makeSnapshot,appendSnapshot} from './fundamentals-core.js';
 import {PROFILES,LIMITS,INITIAL,copy,geom,fk,ik,world,local,baseOf,defaultProject,projectCheck,compile,Simulator,SAMPLE,IO_SAMPLE,jointOK,collision} from './robot-core.js';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],num=(x,n=1)=>Number(x).toFixed(n),rad=Math.PI/180;

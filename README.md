@@ -1,14 +1,14 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.11
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.12
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
-## V6.11 — Floating live diagrams
+## V6.12 — Scroll-safe, resizable floating live diagrams
 
-Live read-only previews appear when related diagrams scroll out of view. They are synchronized to the existing model, not a separate simulation. Covered: Lab 0 SCARA (top and side views, joint changes, FK/IK target, sequence and trial records), Fundamentals (base TCP and transformed world coordinates), 2D conceptual designer (component arrangement), 3D robot programming studio (jogging, teaching, placement, I/O and program execution), and MuJoCo (equipment placement, joint actuation and physics demo).
+Live read-only previews appear when related diagrams scroll out of view and remain visible as you continue scrolling, including all the way to the footer. Stopping the old automatic open/close cycle prevents repeated page-height changes near the bottom. The existing model is the only simulation. Covered: Lab 0 SCARA, Fundamentals, 2D conceptual designer, Robot Programming Studio, and MuJoCo.
 
-On larger screens the preview sits to the right, below Read aloud, and the main controls have their own space. Smaller screens use a compact bottom preview. Use **Minimize** / **Expand**, **Original** to return to the interactive view, or **Keep live diagram visible** below the original model. The conceptual designer uses a compact bottom preview without resizing its original workspace. For IK, the teal target is a requested pose, not necessarily reachable; the purple TCP is the actual calculated pose. The live views follow applied robot commands and physics rather than moving a physical robot.
+On larger screens, the preview sits to the right, below Read aloud. Drag its left handle to change the width or select **Enlarge** and **Reset size**. The handle supports Left/Right arrow keys, Home/End, and double-click to reset. The left workspace reflows when needed, without overlapping the panel. Smaller screens use a bottom preview with Enlarge and Reset size. Bottom padding lets the final links and footer scroll above the preview, including when minimized. Use **Minimize** / **Expand**, **Original** to return to the interactive view, or **Hide floating preview** near the original model. The conceptual designer retains its original board coordinates.
 
-The existing student/teacher portal, Google Sheet data, Apps Script, Lab 0 ID and submission format are unchanged. For an existing GitHub Pages installation, use the V6.11 website-only patch and retain the working portal-config.js. See FLOATING_DIAGRAMS_UPDATE.md.
+The student/teacher portal, Google Sheet data, Apps Script, Lab 0 ID and submission format are unchanged. For an existing GitHub Pages installation, use the V6.12 website-only patch and retain the working portal-config.js. See FLOATING_DIAGRAMS_UPDATE.md.
 
 ## Start the website
 

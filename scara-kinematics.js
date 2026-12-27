@@ -1,4 +1,4 @@
-import {createFloatingPreview} from './floating-preview.js?v=6.11';
+import {createFloatingPreview} from './floating-preview.js?v=6.12';
 import {JOINTS,DEFAULT_Q,POINTS,GEOMETRY,calculate,solve,physicalExample,makeTrial,validateTrials,WRAP} from './scara-kinematics-core.js';
 const $=id=>document.getElementById(id),E=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const F=(v,n=2)=>Number.isFinite(v)?(Math.abs(v)<.5*10**-n?0:v).toFixed(n):'—';
