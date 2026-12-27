@@ -1,4 +1,5 @@
-import {mountCoordinateHelp} from './coordinates-help.js';
+import {createFloatingPreview} from './floating-preview.js?v=6.11';
+import {mountCoordinateHelp} from './coordinates-help.js?v=6.11';
 import {defaultLayout,geom,ik} from './robot-core.js';
 import {STAGES,METRICS,TARGETS,STORAGE_KEY,frameConvert,emptyNotebook,loadNotebook,saveNotebook,validateNotebook} from './fundamentals-core.js';
 const $=id=>document.getElementById(id),el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
@@ -23,6 +24,7 @@ function drawMap(){
 }
 new ResizeObserver(drawMap).observe($('cellMap'));drawMap();
 const poseGuide=mountCoordinateHelp($('poseDiagram'));$('poseDiagram').querySelector('details').open=true;
+let livePreview=null;
 function updatePose(){
  let pose=read(['px','py','pz','pu']),b=read(['bx','by','bz','bu']);
  poseGuide.setPose(pose,650,'Practice TCP');
@@ -30,11 +32,18 @@ function updatePose(){
  $('poseReach').textContent=reach;
  const w=pose&&b?frameConvert('toWorld',pose,{x:b[0],y:b[1],z:b[2],yaw:b[3]}):null;
  ['wx','wy','wz','wu'].forEach((id,i)=>$(id).textContent=w?format(w[i]):'—');
+ livePreview?.refresh();
  $('frameExplanation').textContent=w?'Local target '+pose.slice(0,3).map(v=>format(v)).join(' / ')+' mm, U '+format(pose[3])+'° transformed to world.':'Enter every coordinate and base field.';
 }
 for(const id of ['px','py','pz','pu','bx','by','bz','bu'])$(id).addEventListener('input',updatePose);
 function setPose(p){['px','py','pz','pu'].forEach((id,i)=>$(id).value=p[i]);updatePose()}
 $('approach').onclick=()=>setPose([460,-200,250,0]);$('pick').onclick=()=>setPose([460,-200,105,0]);$('rotate').onclick=()=>{let p=read(['px','py','pz','pu']);if(p){p[3]=((p[3]+90+180)%360+360)%360-180;setPose(p)}};updatePose();
+livePreview=createFloatingPreview({
+ title:'Coordinate frames',anchor:()=>$('poseDiagram').querySelector('.coord-diagrams'),
+ sources:[{label:'Top · X / Y / U',element:()=>$('poseDiagram').querySelector('[data-coord=top]'),paint:poseGuide.paintTop},{label:'Side · Z height',element:()=>$('poseDiagram').querySelector('[data-coord=side]'),paint:poseGuide.paintSide}],
+ scopes:[()=>$('coordinates')],
+ metrics:()=>{const p=read(['px','py','pz','pu']);return p?'Base TCP: '+p.slice(0,3).map(v=>format(v)).join(' / ')+' mm · '+format(p[3])+'° | World: '+['wx','wy','wz'].map(id=>$(id).textContent).join(' / ')+' m · '+$('wu').textContent+'°':'Enter valid coordinates'}
+});
 const conversions={'mm/m':[.001,'m'],'m/mm':[1000,'mm'],'deg/rad':[Math.PI/180,'rad'],'rad/deg':[180/Math.PI,'°'],'mm/s':[.001,'m/s'],'m/s':[1000,'mm/s'],'g/kg':[.001,'kg'],'ms/s':[.001,'s'],'bar/kPa':[100,'kPa']};
 function calc(){
  let a=read(['unitValue']),[f,u]=conversions[$('unitMode').value];$('unitResult').textContent=a&&Number.isFinite(a[0]*f)?format(a[0]*f,8)+' '+u:'Enter a finite value';

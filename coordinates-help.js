@@ -86,7 +86,9 @@ export function mountCoordinateHelp(host){
  }
  detail.addEventListener('toggle',()=>{if(detail.open)requestAnimationFrame(draw)});
  const ro=new ResizeObserver(()=>{if(detail.open)draw()});ro.observe(top);ro.observe(side);
- return {setPose(p,r,title){
+ return {paintTop(canvas){if(pose)topView(canvas,pose,reach);else{const b=setupCanvas(canvas);if(b)label(b.c,'No valid pose',b.w/2,b.h/2,COLORS.ink,'center')}},
+ paintSide(canvas){if(pose)sideView(canvas,pose);else{const b=setupCanvas(canvas);if(b)label(b.c,'No valid pose',b.w/2,b.h/2,COLORS.ink,'center')}},
+ setPose(p,r,title){
   if(!Array.isArray(p)||p.length!==4||!p.every(Number.isFinite)){pose=null;key='';name.textContent='No point selected';values.textContent='—';for(const el of [top,side]){const c=el.getContext('2d');c?.clearRect(0,0,el.width,el.height)}return;}
   const k=p.map(v=>v.toFixed(1)).join('|')+'|'+r+'|'+title;
   if(k===key)return;

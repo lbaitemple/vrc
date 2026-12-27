@@ -1,9 +1,10 @@
+import {createFloatingPreview} from './floating-preview.js?v=6.11';
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {CATALOG,newItem,validateScene} from './cell-model.js';
 import {mountHardwarePanel,PENDING_REPORT_KEY} from './hardware-panel.js';
 import {matchHardwareModel,validateDetection} from './hardware-models.js';
-import {mountCoordinateHelp,AXIS_HELP} from './coordinates-help.js';
+import {mountCoordinateHelp,AXIS_HELP} from './coordinates-help.js?v=6.11';
 import {makeSnapshot,appendSnapshot} from './fundamentals-core.js';
 import {PROFILES,LIMITS,INITIAL,copy,geom,fk,ik,world,local,baseOf,defaultProject,projectCheck,compile,Simulator,SAMPLE,IO_SAMPLE,jointOK,collision} from './robot-core.js';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],num=(x,n=1)=>Number(x).toFixed(n),rad=Math.PI/180;
@@ -99,7 +100,12 @@ function startScene(){
   trace=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x007fbd}));traceGroup.add(trace);lastTrace=-1;
  }
  function fit(top=false){let b=new THREE.Box3().setFromObject(staticGroup),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!Number.isFinite(c.x)){c.set(0,0,.5);s.set(2,2,1)}let d=Math.max(2,s.x,s.y,s.z)*1.12;controls.target.set(c.x,c.y,Math.max(.35,c.z*.7));if(top)camera.position.set(c.x,c.y-.0001,controls.target.z+d);else camera.position.set(c.x+d*.70,c.y-d*.86,controls.target.z+d*.68);controls.update();}
- function draw(){if(!robotParts.shoulder)return;let q=sim.q,base=baseOf(project.items);robotParts.shoulder.rotation.z=q[0]*rad;robotParts.elbow.rotation.z=q[1]*rad;robotParts.quill.position.z=-q[2]/1000;robotParts.wrist.rotation.z=q[3]*rad;robotParts.jawL.position.y=sim.outputs[1]?.026:.037;robotParts.jawR.position.y=sim.outputs[1]?-.026:-.037;if(partMesh&&sim.part){partMesh.position.set(sim.part.x,sim.part.y,sim.part.z);partMesh.rotation.z=sim.part.yaw*rad}robotParts.axes.visible=$('showBaseAxes').checked;reach.visible=$('showReach').checked;trace.visible=$('showPath').checked;if(lastTrace!==sim.trace.length||sim.trace.length===10000){lastTrace=sim.trace.length;let pts=sim.trace.filter((p,i)=>i%2===0||i===sim.trace.length-1).map(p=>new THREE.Vector3(...world(p.pose,base).slice(0,3)));trace.geometry.dispose();trace.geometry=new THREE.BufferGeometry().setFromPoints(pts)}controls.update();renderer.render(scene,camera);}
+ const livePreview=createFloatingPreview({
+  title:'3D robot & cell',anchor:()=>host,sources:[{label:'Current 3D scene',element:()=>renderer.domElement,kind:'webgl'}],
+  scopes:[()=>document.querySelector('.ribbon'),()=>document.querySelector('.workspace')],
+  metrics:()=>'TCP: '+$('tcp').textContent+' mm · U '+$('tcpU').textContent+'° | '+$('state').textContent
+ });
+ function draw(){if(!robotParts.shoulder)return;let q=sim.q,base=baseOf(project.items);robotParts.shoulder.rotation.z=q[0]*rad;robotParts.elbow.rotation.z=q[1]*rad;robotParts.quill.position.z=-q[2]/1000;robotParts.wrist.rotation.z=q[3]*rad;robotParts.jawL.position.y=sim.outputs[1]?.026:.037;robotParts.jawR.position.y=sim.outputs[1]?-.026:-.037;if(partMesh&&sim.part){partMesh.position.set(sim.part.x,sim.part.y,sim.part.z);partMesh.rotation.z=sim.part.yaw*rad}robotParts.axes.visible=$('showBaseAxes').checked;reach.visible=$('showReach').checked;trace.visible=$('showPath').checked;if(lastTrace!==sim.trace.length||sim.trace.length===10000){lastTrace=sim.trace.length;let pts=sim.trace.filter((p,i)=>i%2===0||i===sim.trace.length-1).map(p=>new THREE.Vector3(...world(p.pose,base).slice(0,3)));trace.geometry.dispose();trace.geometry=new THREE.BufferGeometry().setFromPoints(pts)}controls.update();renderer.render(scene,camera);livePreview.frame();}
  const resize=()=>{let w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(host);resize();rebuild();fit();
  $('viewTop').onclick=()=>fit(true);$('viewPersp').onclick=()=>fit();$('viewFit').onclick=()=>fit();
  return {rebuild,draw};

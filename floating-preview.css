@@ -1,0 +1,44 @@
+/* Live diagrams sit below the sticky narration bar. Do not intercept the real controls. */
+:root{--vrcl-preview-width:clamp(320px,25vw,420px);--vrcl-preview-height:0px}
+.vrcl-preview{position:fixed;box-sizing:border-box;z-index:900;right:12px;bottom:12px;width:var(--vrcl-preview-width);background:#fff;border:1px solid #b9c9d6;border-top:3px solid #9e1b34;border-radius:8px;box-shadow:0 5px 20px #17243429;color:#24364b;font:13px/1.35 system-ui,sans-serif;overflow:hidden}
+.vrcl-preview[hidden],.vrcl-preview [hidden]{display:none!important}
+.vrcl-preview-head{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:7px 9px;background:#f4f7fa;border-bottom:1px solid #dce2e8}
+.vrcl-preview-head strong{font-size:13px;color:#9e1b34;min-width:0}
+.vrcl-preview-actions{display:flex;gap:5px;flex:none}
+.vrcl-preview button,.vrcl-preview-toggle{font:600 12px/1.25 system-ui,sans-serif;color:#24364b;background:white;border:1px solid #b9c9d6;border-radius:4px;padding:6px 8px;cursor:pointer;margin:0;white-space:nowrap}
+.vrcl-preview button:focus-visible,.vrcl-preview-toggle:focus-visible{outline:3px solid #1975bd;outline-offset:2px}
+.vrcl-preview-content{display:grid;gap:6px;padding:7px}
+.vrcl-preview figure{min-width:0;margin:0;background:#f9fbfd;border:1px solid #dce2e8;border-radius:4px;overflow:hidden}
+.vrcl-preview figcaption{padding:3px 6px;font-weight:650;font-size:11px;color:#536579}
+.vrcl-preview canvas,.vrcl-preview .vrcl-dom-mirror{display:block;width:100%;height:230px;background:#f9fbfd}
+.vrcl-preview[data-count="2"] canvas{height:190px}
+.vrcl-preview .vrcl-dom-mirror{position:relative;overflow:hidden;pointer-events:none}
+.vrcl-preview .vrcl-dom-mirror>div{position:absolute;transform-origin:top left;max-width:none!important;max-height:none!important;margin:0!important;pointer-events:none}
+.vrcl-preview-metrics{padding:4px 7px;background:#eaf2f7;border-radius:4px;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vrcl-preview-toggle{display:inline-block;max-width:100%;margin:5px 0;color:#9e1b34}
+html.vrcl-preview-bottom{scroll-padding-bottom:calc(var(--vrcl-preview-height) + 12px)}
+body.vrcl-preview-bottom{padding-bottom:calc(var(--vrcl-preview-height) + 12px)}
+@media(min-width:1180px){
+ .vrcl-preview:not(.vrcl-preview-shelf){top:calc(var(--vrcl-audio-height,0px) + 12px);bottom:auto;max-height:calc(100dvh - var(--vrcl-audio-height,0px) - 24px);overflow-y:auto}
+ body.vrcl-preview-side>main{width:calc(100% - var(--vrcl-preview-width) - 28px)!important;max-width:none!important;margin-left:0!important;margin-right:auto!important;min-width:0!important}
+ .vrcl-preview[data-count="2"]:not(.vrcl-preview-shelf) canvas{height:clamp(115px,calc((100dvh - var(--vrcl-audio-height,0px) - 150px)/2),220px)}
+ .vrcl-preview[data-count="1"]:not(.vrcl-preview-shelf) canvas{height:clamp(160px,35dvh,330px)}
+ .vrcl-preview.vrcl-preview-minimized{width:auto;top:auto!important;bottom:12px!important}
+ /* The metric layout's two sidebars otherwise crowd its 3D source after docking. */
+ body.vrcl-preview-side .studio{grid-template-columns:180px minmax(0,1fr)}
+ body.vrcl-preview-side .studio>.inspector{grid-column:1/-1}
+ body.vrcl-preview-side .studio>.inspector .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1179px){
+ .vrcl-preview{left:8px;right:8px;bottom:6px;width:auto;max-height:46dvh;overflow-y:auto}
+ .vrcl-preview[data-count="2"] .vrcl-preview-content{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vrcl-preview-metrics{grid-column:1/-1}
+ .vrcl-preview canvas,.vrcl-preview[data-count="2"] canvas{height:clamp(92px,22dvh,180px)}
+ .vrcl-preview .vrcl-dom-mirror{height:clamp(92px,22dvh,180px)}
+ .vrcl-preview.vrcl-preview-minimized{left:auto}
+}
+.vrcl-preview-shelf{left:auto;right:12px;bottom:10px;width:min(520px,calc(100vw - 24px));max-height:40dvh;overflow-y:auto}
+.vrcl-preview-shelf canvas,.vrcl-preview-shelf .vrcl-dom-mirror{height:clamp(90px,24dvh,210px)}
+.vrcl-preview-minimized{width:auto;max-width:calc(100vw - 16px)}
+.vrcl-preview-minimized .vrcl-preview-head{border:0}
+@media print{.vrcl-preview,.vrcl-preview-toggle{display:none!important}body.vrcl-preview-bottom{padding-bottom:0!important}body.vrcl-preview-side>main{width:auto!important}}
