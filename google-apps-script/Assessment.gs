@@ -466,7 +466,7 @@ const LABS=[
 }
 ,
 {
- id:'scara-kinematics',number:6,title:'4-DOF SCARA kinematics and physical relationships',level:'Foundation',duration:'60–90 minutes',
+ id:'scara-kinematics',number:0,title:'4-DOF SCARA kinematics and physical relationships',level:'Foundation',duration:'60–90 minutes',
  description:'Explore three rotary joints and one linear slide, compute tool pose with forward kinematics, solve inverse kinematics, and record pick-and-place targets with a dedicated interactive SCARA experiment.',
  requirement:'A generic SCARA has L1 = 350 mm, L2 = 300 mm, a TCP reference height H = 300 mm at zero slide and tool extension, and J3 downward travel of 0–200 mm. Investigate how X/Y/Z/U depend on J1/J2/J3/J4 before designing a robot workcell. Use only the virtual teaching model, not a physical controller.',
  outcomes:['Distinguish 4-DOF joint coordinates from Cartesian TCP pose.','Explain coupled horizontal motion using link geometry and degree/radian conversion.','Compute and validate forward and inverse kinematics.','Record virtual pick/place poses with units and frame assumptions.','Identify the limits of geometric reach and virtual validation.'],

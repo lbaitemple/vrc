@@ -1,4 +1,4 @@
-// Generated from the V6.8 lab criteria. Instructor-owned trusted rubric.
+// Generated from the V6.10 lab criteria. Instructor-owned trusted rubric.
 const VRCL_RUBRICS = {
   "pick-place": {
     "title": "Pick-and-place workcell",
@@ -674,7 +674,7 @@ const VRCL_RUBRICS = {
   },
   "scara-kinematics": {
     "title": "4-DOF SCARA kinematics and physical relationships",
-    "number": 6,
+    "number": 0,
     "requirement": "A generic SCARA has L1 = 350 mm, L2 = 300 mm, a TCP reference height H = 300 mm at zero slide and tool extension, and J3 downward travel of 0–200 mm. Investigate how X/Y/Z/U depend on J1/J2/J3/J4 before designing a robot workcell. Use only the virtual teaching model, not a physical controller.",
     "steps": [
       {
