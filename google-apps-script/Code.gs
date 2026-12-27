@@ -3,7 +3,7 @@
 const PACKET_FORMAT='vrcl-ai-grading-packet-v1';
 function settings_(){
  const p=PropertiesService.getScriptProperties();
- return {key:p.getProperty('OPENAI_API_KEY'),model:p.getProperty('OPENAI_MODEL'),domain:(p.getProperty('WORKSPACE_DOMAIN')||'').trim().toLowerCase(),sheet:p.getProperty('GRADEBOOK_ID')};
+ return {key:p.getProperty('OPENAI_API_KEY'),model:p.getProperty('OPENAI_MODEL'),sheet:p.getProperty('GRADEBOOK_ID')};
 }
 function cell_(value){
  return typeof value==='string'&&/^[\s\uFEFF]*[=+\-@]/.test(value)?"'"+value:value;

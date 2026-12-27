@@ -4,8 +4,15 @@
 <style>
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b35;background:#f4f5f8;--red:#9d1638;--muted:#596575}*{box-sizing:border-box}body{margin:0}header{background:var(--red);color:white;padding:18px max(20px,calc((100% - 1100px)/2))}header strong{font-size:16px}header div{font-size:13px;margin-top:4px}main{max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:28px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 10px}p{line-height:1.5;margin:8px 0;color:var(--muted)}section{background:white;border:1px solid #dce0e5;border-radius:9px;padding:20px;margin:16px 0;border-top:3px solid var(--red)}label{display:block;font-weight:600;margin:12px 0 5px}input:not([type=checkbox]),textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #aab3c0;border-radius:5px;background:#fff}textarea{resize:vertical;min-height:90px}#packet{font:12px ui-monospace,monospace;min-height:170px}button{font:inherit;font-weight:600;background:var(--red);color:white;border:0;border-radius:5px;padding:10px 15px;cursor:pointer;margin:5px 5px 5px 0}button.secondary{background:white;color:#313e4e;border:1px solid #c9cdd3}button:disabled{opacity:.5;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{background:#fff6dd;border-left:4px solid #b98517;padding:12px;border-radius:4px;margin:12px 0;color:#4e411e}.metric{background:#f3f5f8;padding:14px;border-radius:6px}.metric strong{font-size:26px;display:block;color:#202b35}.muted{font-size:13px;color:var(--muted)}.checkpoint{border-top:1px solid #dce0e5;padding:18px 0}.checkpoint:first-child{border-top:0}.ai-feedback,pre,.evidence{background:#f4f6f8;padding:12px 14px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}.score{max-width:170px}.error{color:#a01830}.good{color:#16663f}.check-label{font-weight:400;display:flex;gap:8px;align-items:flex-start}.check-label input{margin-top:3px;flex-shrink:0} [hidden]{display:none!important}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e1e4e8;vertical-align:top}th{color:var(--muted);background:#f4f5f8} .tablewrap{overflow:auto}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#fff0d6;color:#775000;display:inline-block}.pill.approved{background:#e3f4e9;color:#17653e}summary{cursor:pointer;color:#374659;font-weight:600;margin:10px 0} .split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} @media(max-width:600px){.row{grid-template-columns:1fr}section{padding:14px}h1{font-size:23px}}
 </style></head><body>
-<header><strong>Virtual Robotic Cell Laboratory</strong><div id="identity">Signing in with your Google Workspace account…</div></header>
-<main><div class="split"><div><h1 id="pageTitle">Classroom portal</h1><p id="subtitle">Checking your roster access.</p></div><button class="secondary" id="refreshBtn" hidden>Refresh results</button></div><p id="globalStatus" role="status" aria-live="polite"></p>
+<header><strong>Virtual Robotic Cell Laboratory</strong><div id="identity">Sign in with your registered email address</div></header>
+<main><div class="split"><div><h1 id="pageTitle">Classroom portal</h1><p id="subtitle">Verify your email to access the classroom portal.</p></div><div><button class="secondary" id="refreshBtn" hidden>Refresh results</button><button class="secondary" id="signOutBtn" hidden>Sign out</button></div></div><p id="globalStatus" role="status" aria-live="polite"></p>
+<section id="loginView" style="max-width:600px;margin:24px auto">
+<h2>Student &amp; teacher sign-in</h2>
+<p>Use the email address registered by your instructor. You can use an IEEE, university, or personal email account. The roster determines your username, role and course.</p>
+<form id="emailForm"><label for="loginEmail">Registered email address</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@example.edu" required><button id="sendCode" type="submit">Email me a verification code</button></form>
+<div id="verifyView" hidden><p id="sentTo"></p><form id="codeForm"><label for="loginCode">Eight-digit verification code</label><input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required><button id="verifyCode" type="submit">Verify and sign in</button></form><button id="resendCode" class="secondary" disabled>Resend code</button><button id="changeEmail" class="secondary">Use a different email</button></div>
+<p id="loginStatus" role="status" aria-live="polite"></p><p class="muted">Codes expire after 10 minutes. Never share your verification code. If your email is not registered, contact your instructor.</p>
+</section>
 <div id="studentView" hidden>
 <section><h2>Submit completed experiment</h2><p>Complete the experiment on the VRCL site, download your completed submission JSON, then upload it here. Your signed-in roster identity is attached automatically.</p><label for="studentFile">Completed submission (.json)</label><input type="file" id="studentFile" accept=".json,application/json"><button id="uploadBtn" disabled>Submit to instructor</button><p id="uploadStatus" role="status" aria-live="polite"></p></section>
 <section><h2>My submissions and grades</h2><p>Pending submissions are awaiting review. Only instructor-approved scores and feedback are shown.</p><div id="studentRows" class="tablewrap"></div><div id="studentFeedback"></div></section>
@@ -24,13 +31,82 @@
 const $=id=>document.getElementById(id);
 const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
 let profile=null,records=[],opened=null,result=null,fields=[],busy=false;
+let sessionToken='',sessionTimer=null,loginBusy=false,challenge='',requestedEmail='',resendAfter=0,resendTimer=null;
 function status(id,msg,cls=''){const n=$(id);n.textContent=msg;n.className=cls;}
-function rpc(name,args,done,fail){google.script.run.withSuccessHandler(done).withFailureHandler(e=>fail(e.message||'Operation failed.'))[name](...args)}
+function rpcRaw(name,args,done,fail){google.script.run.withSuccessHandler(done).withFailureHandler(e=>fail(e.message||'Operation failed.'))[name](...args)}
+function rpc(name,args,done,fail){
+ const token=sessionToken;
+ if(!token){fail('Sign in again.');showLogin('Sign in again.');return;}
+ rpcRaw(name,[token,...args],v=>{if(token===sessionToken)done(v)},msg=>{
+  if(token!==sessionToken)return;
+  fail(msg.replace(/^AUTH_REQUIRED:\s*/, ''));
+  if(msg.includes('AUTH_REQUIRED:'))showLogin('Your session ended. Verify your email again.');
+ });
+}
+function refreshLogin(){
+ $('loginEmail').disabled=loginBusy||!!challenge;
+ $('sendCode').disabled=loginBusy;
+ $('sendCode').hidden=!!challenge;
+ $('loginCode').disabled=loginBusy;
+ $('verifyCode').disabled=loginBusy||!challenge;
+ $('changeEmail').disabled=loginBusy;
+ const seconds=Math.max(0,Math.ceil((resendAfter-Date.now())/1000));
+ $('resendCode').disabled=loginBusy||seconds>0;
+ $('resendCode').textContent=seconds?'Resend code in '+seconds+'s':'Resend code';
+}
+function clearChallenge(){
+ challenge='';requestedEmail='';resendAfter=0;
+ if(resendTimer){clearInterval(resendTimer);resendTimer=null;}
+ $('verifyView').hidden=true;$('loginCode').value='';$('sentTo').textContent='';refreshLogin();
+}
+function showLogin(reason=''){
+ sessionToken='';if(sessionTimer){clearTimeout(sessionTimer);sessionTimer=null;}
+ profile=null;records=[];opened=null;result=null;fields=[];busy=false;loginBusy=false;
+ $('studentView').hidden=true;$('teacherView').hidden=true;$('review').hidden=true;$('refreshBtn').hidden=true;$('signOutBtn').hidden=true;
+ for(const id of ['studentRows','teacherRows','studentFeedback','checkpoints'])$(id).replaceChildren();
+ for(const id of ['packet','overall','search','studentFile','loginEmail','loginCode'])$(id).value='';
+ for(const id of ['submissionInfo','formative','aiOverall','aiStatus','saveStatus','uploadStatus','model'])$(id).textContent='';
+ $('aiTotal').textContent='—';$('finalTotal').textContent='—';$('labTitle').textContent='Review submission';$('identity').textContent='Sign in with your registered email address';
+ $('pageTitle').textContent='Classroom portal';$('subtitle').textContent='Verify your email to access the classroom portal.';
+ status('globalStatus','');$('loginView').hidden=false;clearChallenge();status('loginStatus',reason,reason?'error':'');
+}
+function enterPortal(data){
+ sessionToken=data.token;profile=data.profile;loginBusy=false;clearChallenge();
+ $('loginEmail').value='';$('loginView').hidden=true;$('identity').textContent=profile.username+' · '+profile.email+' · '+profile.role+(profile.course?' · '+profile.course:'');
+ $('pageTitle').textContent=profile.role==='teacher'?'Teacher grading dashboard':'Student submission portal';
+ $('subtitle').textContent=profile.role==='teacher'?'Review submitted experiments and save instructor-approved grades.':'Submit lab results and check your approved grades.';
+ $(profile.role==='teacher'?'teacherView':'studentView').hidden=false;$('refreshBtn').hidden=false;$('signOutBtn').hidden=false;
+ sessionTimer=setTimeout(()=>showLogin('Your four-hour session has ended. Verify your email again.'),Math.max(0,data.expiresAt-Date.now()));
+ loadRecords();
+}
+function sendLoginCode(email){
+ if(loginBusy)return;
+ loginBusy=true;refreshLogin();status('loginStatus','Requesting verification code…');
+ rpcRaw('requestLoginCode',[email],data=>{
+  loginBusy=false;requestedEmail=email;challenge=data.challenge;resendAfter=Date.now()+60000;
+  $('verifyView').hidden=false;$('sentTo').textContent='Requested for '+email;$('loginCode').value='';
+  status('loginStatus',data.message);if(resendTimer)clearInterval(resendTimer);resendTimer=setInterval(refreshLogin,1000);
+  refreshLogin();$('loginCode').focus();
+ },msg=>{loginBusy=false;refreshLogin();status('loginStatus',msg,'error')});
+}
+$('emailForm').onsubmit=e=>{e.preventDefault();if(!challenge)sendLoginCode($('loginEmail').value.trim().toLowerCase());};
+$('resendCode').onclick=()=>{if(Date.now()>=resendAfter&&requestedEmail)sendLoginCode(requestedEmail)};
+$('changeEmail').onclick=()=>{clearChallenge();$('loginEmail').value='';status('loginStatus','');$('loginEmail').focus()};
+$('codeForm').onsubmit=e=>{
+ e.preventDefault();if(loginBusy||!challenge)return;
+ loginBusy=true;refreshLogin();status('loginStatus','Verifying code…');
+ rpcRaw('verifyLoginCode',[requestedEmail,challenge,$('loginCode').value.trim()],enterPortal,msg=>{loginBusy=false;refreshLogin();status('loginStatus',msg,'error')});
+};
+$('signOutBtn').onclick=()=>{
+ if(busy)return;
+ const old=sessionToken;flag(true);
+ rpcRaw('signOut',[old],()=>showLogin(),()=>showLogin('Signed out locally. The server session may remain valid until it expires; sign in again to replace it.'));
+};
 function flag(v){busy=v;refreshControls()}
 function validScore(v){return v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=20&&Number.isInteger(Number(v)*2)}
 function approved(){return opened?.summary.status==='Approved'}
 function refreshControls(){
- $('refreshBtn').disabled=busy;$('uploadBtn').disabled=busy||!$('studentFile').files.length;$('studentFile').disabled=busy;
+ $('refreshBtn').disabled=busy;$('signOutBtn').disabled=busy;$('uploadBtn').disabled=busy||!$('studentFile').files.length;$('studentFile').disabled=busy;
  $('closeReview').disabled=busy;const locked=busy||approved();
  $('packet').disabled=locked;$('consent').disabled=locked;
  $('suggest').disabled=locked||!opened||!$('packet').value.trim()||!$('consent').checked;
@@ -120,5 +196,5 @@ $('save').onclick=()=>{
 };
 $('closeReview').onclick=()=>{if(!approved()&&!window.confirm('Discard unsaved review edits?'))return;opened=null;result=null;fields=[];$('review').hidden=true;refreshControls()};
 $('filter').onchange=renderRows;$('search').oninput=renderRows;$('refreshBtn').onclick=loadRecords;
-rpc('getProfile',[],p=>{profile=p;$('identity').textContent=p.username+' · '+p.email+' · '+p.role+(p.course?' · '+p.course:'');$('pageTitle').textContent=p.role==='teacher'?'Teacher grading dashboard':'Student submission portal';$('subtitle').textContent=p.role==='teacher'?'Review submitted experiments and save instructor-approved grades.':'Submit lab results and check your approved grades.';$(p.role==='teacher'?'teacherView':'studentView').hidden=false;$('refreshBtn').hidden=false;loadRecords()},msg=>status('globalStatus',msg,'error'));
+showLogin();
 </script></body></html>

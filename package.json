@@ -1,9 +1,9 @@
 {
   "name": "virtual-robotic-cell-lab",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test_assessment.mjs && node test_model.mjs && node test_robot.mjs && node test_hardware.mjs && node test_fundamentals.mjs && node test_scara_kinematics.mjs && node test_narration.mjs && node test_ai_grading.mjs"
+    "test": "node test_assessment.mjs && node test_model.mjs && node test_robot.mjs && node test_hardware.mjs && node test_fundamentals.mjs && node test_scara_kinematics.mjs && node test_narration.mjs && node test_ai_grading.mjs && node test_portal_ui.mjs"
   }
 }
