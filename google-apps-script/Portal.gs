@@ -1,4 +1,4 @@
-// Domain-only web app, executed as owner. Every RPC checks verified Google identity and private roster.
+// Cross-domain portal, executed as owner. Every protected RPC verifies a short-lived email-authenticated session and private roster.
 // Run initializePortal_ from the Apps Script editor once, then populate Users manually.
 const USERS_HEADERS=['Google Email','Username','Role','Course','Active'];
 const SUB_HEADERS=['Submission ID','Received at','Google Email','Username','Course','Lab ID','Lab','Status','Completed checkpoints','First correct','Mastered','AI total /100','Final total /100','Reviewer','Reviewed at','AI model','AI feedback JSON','Final feedback JSON','Review ID'];
@@ -21,10 +21,7 @@ function sheet_(book,name,headers,create){
 function initializePortal_(){
  const b=book_();sheet_(b,'Users',USERS_HEADERS,true);sheet_(b,'Submissions',SUB_HEADERS,true);sheet_(b,'SubmissionData',DATA_HEADERS,true);
 }
-function auth_(required){
- const s=settings_(),email=(Session.getActiveUser().getEmail()||'').trim().toLowerCase();
- // Fail closed rather than accept a username or role supplied by the browser.
- if(!s.domain||!email||email.split('@').length!==2||email.split('@')[1]!==s.domain)throw Error('Access denied. Sign in with an approved Google Workspace account.');
+function rosterUser_(email,required){
  const b=book_(),u=sheet_(b,'Users',USERS_HEADERS,false);
  const rows=u.getLastRow()>1?u.getRange(2,1,u.getLastRow()-1,USERS_HEADERS.length).getValues():[];
  const matches=rows.filter(r=>String(r[0]).trim().toLowerCase()===email);
@@ -33,12 +30,10 @@ function auth_(required){
  if(!active||!['student','teacher'].includes(role)||!String(r[1]).trim()||(required&&role!==required))throw Error('Access denied for this account or role.');
  return {email:email,username:String(r[1]).trim(),course:String(r[3]||'').trim(),role:role,book:b};
 }
-function doGet(){
- try{auth_();return HtmlService.createHtmlOutputFromFile('Index').setTitle('VRCL · Student and teacher portal');}
- catch(e){return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><h1>Access denied</h1><p>Sign in with your approved Google Workspace account. Ask your instructor to add your email to the active roster. If necessary, switch Google accounts.</p>').setTitle('VRCL · Access denied');}
-}
-function getProfile(){
- const u=auth_();return {username:u.username,email:u.email,course:u.course,role:u.role};
+function auth_(token,required){return rosterUser_(sessionEmail_(token),required);}
+function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('VRCL · Student and teacher portal');}
+function getProfile(token){
+ const u=auth_(token);return {username:u.username,email:u.email,course:u.course,role:u.role};
 }
 function submissions_(b){return sheet_(b,'Submissions',SUB_HEADERS,false)}
 function evidence_(b){return sheet_(b,'SubmissionData',DATA_HEADERS,false)}
@@ -47,13 +42,13 @@ function iso_(v){return v instanceof Date?v.toISOString():String(v||'')}
 function summaryRow_(r,student){
  return {id:String(r[0]),received:iso_(r[1]),username:String(r[3]),course:String(r[4]),lab_id:String(r[5]),lab:String(r[6]),status:String(r[7]),completed:Number(r[8]),firstCorrect:Number(r[9]),mastered:Number(r[10]),aiTotal:student||r[11]===''?null:Number(r[11]),finalTotal:r[12]===''?null:Number(r[12]),reviewer:student?'':String(r[13]||''),reviewed:iso_(r[14]),feedback:student&&r[7]==='Approved'?JSON.parse(r[17]||'{}'):null};
 }
-function mySubmissions(){
- const u=auth_('student');return rows_(submissions_(u.book),SUB_HEADERS).filter(r=>String(r[2]).toLowerCase()===u.email).reverse().map(r=>summaryRow_(r,true));
+function mySubmissions(token){
+ const u=auth_(token,'student');return rows_(submissions_(u.book),SUB_HEADERS).filter(r=>String(r[2]).toLowerCase()===u.email).reverse().map(r=>summaryRow_(r,true));
 }
 function teacherCanSee_(u,r){return !u.course||String(r[4]).trim()===u.course;}
 function teacherSubmission_(u,id){const r=findSubmission_(u.book,id);if(!teacherCanSee_(u,r.data))throw Error('Access denied for this course.');return r;}
-function listSubmissions(){
- const u=auth_('teacher');return rows_(submissions_(u.book),SUB_HEADERS).filter(r=>teacherCanSee_(u,r)).reverse().map(r=>summaryRow_(r,false));
+function listSubmissions(token){
+ const u=auth_(token,'teacher');return rows_(submissions_(u.book),SUB_HEADERS).filter(r=>teacherCanSee_(u,r)).reverse().map(r=>summaryRow_(r,false));
 }
 function readSubmission_(text){
  if(typeof text!=='string'||text.length>1500000)throw Error('Submission exceeds the 1.5 million character limit.');
@@ -64,8 +59,8 @@ function readSubmission_(text){
  if(formative.complete!==lab.steps.length)throw Error('All five checkpoints must be complete according to the server checks.');
  return {sub:sub,lab:lab,formative:formative};
 }
-function submitLab(text){
- const u=auth_('student'),v=readSubmission_(text);
+function submitLab(token,text){
+ const u=auth_(token,'student'),v=readSubmission_(text);
  // Identity is taken exclusively from the authenticated roster, not the student-provided file.
  v.sub.student={name:u.username,course:u.course};
  const content=JSON.stringify(v.sub),encoded=Utilities.base64Encode(Utilities.newBlob(content,'application/json').getBytes());
@@ -95,20 +90,20 @@ function loadEvidence_(b,id){
  const text=Utilities.newBlob(Utilities.base64Decode(chunks.map(r=>r[2]).join(''))).getDataAsString('UTF-8');
  return VRCL_ASSESSMENT.parseSubmission(JSON.parse(text));
 }
-function openSubmission(id){
- const u=auth_('teacher'),r=teacherSubmission_(u,id),sub=loadEvidence_(u.book,id);
+function openSubmission(token,id){
+ const u=auth_(token,'teacher'),r=teacherSubmission_(u,id),sub=loadEvidence_(u.book,id);
  const lab=VRCL_RUBRICS[sub.lab_id],packet=VRCL_ASSESSMENT.createGradingPacket(sub);
  return {summary:summaryRow_(r.data,false),rubric:lab,submission:sub,packet:JSON.stringify(packet,null,2),approved:r.data[7]==='Approved'?JSON.parse(r.data[17]||'{}'):null};
 }
-function requestAI(id,packetText){
- const u=auth_('teacher'),r=teacherSubmission_(u,id);
+function requestAI(token,id,packetText){
+ const u=auth_(token,'teacher'),r=teacherSubmission_(u,id);
  if(r.data[7]!=='Pending')throw Error('This submission is already approved.');
  const packet=validatePacket_(packetText);
  if(packet.lab_id!==r.data[5])throw Error('Grading packet does not match this submission.');
  return suggestGrade_(packetText,id,u);
 }
-function approveSubmission(request){
- const u=auth_('teacher');
+function approveSubmission(token,request){
+ const u=auth_(token,'teacher');
  if(!request||typeof request.id!=='string')throw Error('Invalid review request.');
  const lock=LockService.getScriptLock();lock.waitLock(10000);
  try{
