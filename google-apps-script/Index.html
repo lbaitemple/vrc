@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VRCL · Classroom portal</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b35;background:#f4f5f8;--red:#9d1638;--muted:#596575}*{box-sizing:border-box}body{margin:0}header{background:var(--red);color:white;padding:18px max(20px,calc((100% - 1100px)/2))}header strong{font-size:16px}header div{font-size:13px;margin-top:4px}main{max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:28px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 10px}p{line-height:1.5;margin:8px 0;color:var(--muted)}section{background:white;border:1px solid #dce0e5;border-radius:9px;padding:20px;margin:16px 0;border-top:3px solid var(--red)}label{display:block;font-weight:600;margin:12px 0 5px}input:not([type=checkbox]),textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #aab3c0;border-radius:5px;background:#fff}textarea{resize:vertical;min-height:90px}#packet{font:12px ui-monospace,monospace;min-height:170px}button{font:inherit;font-weight:600;background:var(--red);color:white;border:0;border-radius:5px;padding:10px 15px;cursor:pointer;margin:5px 5px 5px 0}button.secondary{background:white;color:#313e4e;border:1px solid #c9cdd3}button:disabled{opacity:.5;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{background:#fff6dd;border-left:4px solid #b98517;padding:12px;border-radius:4px;margin:12px 0;color:#4e411e}.metric{background:#f3f5f8;padding:14px;border-radius:6px}.metric strong{font-size:26px;display:block;color:#202b35}.muted{font-size:13px;color:var(--muted)}.checkpoint{border-top:1px solid #dce0e5;padding:18px 0}.checkpoint:first-child{border-top:0}.ai-feedback,pre,.evidence{background:#f4f6f8;padding:12px 14px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}.score{max-width:170px}.error{color:#a01830}.good{color:#16663f}.check-label{font-weight:400;display:flex;gap:8px;align-items:flex-start}.check-label input{margin-top:3px;flex-shrink:0} [hidden]{display:none!important}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e1e4e8;vertical-align:top}th{color:var(--muted);background:#f4f5f8} .tablewrap{overflow:auto}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#fff0d6;color:#775000;display:inline-block}.pill.approved{background:#e3f4e9;color:#17653e}summary{cursor:pointer;color:#374659;font-weight:600;margin:10px 0} .split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} @media(max-width:600px){.row{grid-template-columns:1fr}section{padding:14px}h1{font-size:23px}}
+</style></head><body>
+<header><strong>Virtual Robotic Cell Laboratory</strong><div id="identity">Signing in with your Google Workspace account…</div></header>
+<main><div class="split"><div><h1 id="pageTitle">Classroom portal</h1><p id="subtitle">Checking your roster access.</p></div><button class="secondary" id="refreshBtn" hidden>Refresh results</button></div><p id="globalStatus" role="status" aria-live="polite"></p>
+<div id="studentView" hidden>
+<section><h2>Submit completed experiment</h2><p>Complete the experiment on the VRCL site, download your completed submission JSON, then upload it here. Your signed-in roster identity is attached automatically.</p><label for="studentFile">Completed submission (.json)</label><input type="file" id="studentFile" accept=".json,application/json"><button id="uploadBtn" disabled>Submit to instructor</button><p id="uploadStatus" role="status" aria-live="polite"></p></section>
+<section><h2>My submissions and grades</h2><p>Pending submissions are awaiting review. Only instructor-approved scores and feedback are shown.</p><div id="studentRows" class="tablewrap"></div><div id="studentFeedback"></div></section>
+</div>
+<div id="teacherView" hidden>
+<section><h2>Submission queue</h2><div class="row"><div><label for="filter">Status</label><select id="filter"><option>All</option><option>Pending</option><option>Approved</option></select></div><div><label for="search">Search username, course, lab</label><input id="search" type="search" placeholder="Search"></div></div><div id="teacherRows" class="tablewrap"></div></section>
+<section id="review" hidden><div class="split"><h2 id="labTitle">Review submission</h2><button id="closeReview" class="secondary">Close review</button></div><p id="submissionInfo"></p><div class="row"><div class="metric"><span class="muted">AI suggested</span><strong id="aiTotal">—</strong></div><div class="metric"><span class="muted">Instructor final</span><strong id="finalTotal">—</strong></div></div><p id="model" class="muted"></p><p id="formative"></p>
+<details id="aiPanel"><summary>Optional: generate AI suggestions</summary><label for="packet">Review and redact evidence sent to OpenAI (JSON)</label><textarea id="packet" spellcheck="false"></textarea><div class="notice">Do not send names, student IDs or confidential details in student answers or artifact excerpts. Browser checks are formative and evidence can be student-edited. AI suggestions are not final grades and cannot authorize physical robot use.</div><label class="check-label"><input id="consent" type="checkbox">I reviewed/redacted this packet and am authorized to send the evidence to OpenAI.</label><button id="suggest" disabled>Suggest grades with AI</button><p id="aiStatus" role="status"></p><div id="aiOverall" class="ai-feedback" hidden></div></details>
+<h3>Checkpoint rubric and submitted evidence</h3><div id="checkpoints"></div>
+<label for="overall">Final overall feedback</label><textarea id="overall" maxlength="4000"></textarea><label class="check-label"><input id="confirm" type="checkbox">I independently reviewed the original evidence and approve these scores for release to the student.</label><button id="save" disabled>Approve and save final grade</button><p id="saveStatus" role="status" aria-live="polite"></p>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+let profile=null,records=[],opened=null,result=null,fields=[],busy=false;
+function status(id,msg,cls=''){const n=$(id);n.textContent=msg;n.className=cls;}
+function rpc(name,args,done,fail){google.script.run.withSuccessHandler(done).withFailureHandler(e=>fail(e.message||'Operation failed.'))[name](...args)}
+function flag(v){busy=v;refreshControls()}
+function validScore(v){return v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=20&&Number.isInteger(Number(v)*2)}
+function approved(){return opened?.summary.status==='Approved'}
+function refreshControls(){
+ $('refreshBtn').disabled=busy;$('uploadBtn').disabled=busy||!$('studentFile').files.length;$('studentFile').disabled=busy;
+ $('closeReview').disabled=busy;const locked=busy||approved();
+ $('packet').disabled=locked;$('consent').disabled=locked;
+ $('suggest').disabled=locked||!opened||!$('packet').value.trim()||!$('consent').checked;
+ const vals=fields.map(f=>f.score.value),valid=vals.length===5&&vals.every(validScore);
+ $('finalTotal').textContent=valid?vals.reduce((a,b)=>a+Number(b),0)+' / 100':'—';
+ $('save').disabled=locked||!valid||!$('confirm').checked;
+ for(const f of fields){f.score.disabled=locked;f.feedback.disabled=locked;}
+ $('overall').disabled=locked;$('confirm').disabled=locked;
+ for(const b of document.querySelectorAll('.open-record'))b.disabled=busy||b.dataset.pending==='true';
+}
+function loadRecords(){
+ flag(true);
+ rpc(profile.role==='teacher'?'listSubmissions':'mySubmissions',[],data=>{records=data;flag(false);renderRows();status('globalStatus','');},msg=>{flag(false);status('globalStatus',msg,'error')});
+}
+function renderRows(){
+ const teacher=profile.role==='teacher',target=$(teacher?'teacherRows':'studentRows');target.replaceChildren();
+ const query=teacher?$('search').value.trim().toLowerCase():'',filter=teacher?$('filter').value:'All';
+ const data=records.filter(r=>(filter==='All'||r.status===filter)&&(!query||[r.username,r.course,r.lab].join(' ').toLowerCase().includes(query)));
+ if(!data.length){target.append(el('p','No matching submissions.'));return}
+ const table=el('table'),head=el('thead'),tr=el('tr');
+ const heads=teacher?['Student / course','Lab','Received','Status','Final','Review']:['Lab','Received','Status','Final','Feedback'];
+ heads.forEach(h=>tr.append(el('th',h)));head.append(tr);table.append(head);const body=el('tbody');
+ for(const r of data){
+  const row=el('tr');
+  if(teacher)row.append(el('td',r.username+' · '+(r.course||'—')));
+  row.append(el('td',r.lab),el('td',new Date(r.received).toLocaleString()));
+  const st=el('td');st.append(el('span',r.status,'pill'+(r.status==='Approved'?' approved':'')));row.append(st,el('td',r.finalTotal===null?'—':r.finalTotal+' / 100'));
+  const action=el('td'),b=el('button',teacher?'Review':r.status==='Approved'?'View feedback':'Awaiting grade','secondary open-record');
+  b.disabled=busy||(!teacher&&r.status!=='Approved');if(!teacher&&r.status!=='Approved')b.dataset.pending='true';b.onclick=()=>teacher?viewRecord(r.id):showFeedback(r);action.append(b);row.append(action);body.append(row);
+ }
+ table.append(body);target.append(table);
+}
+function showFeedback(r){
+ const box=$('studentFeedback');box.replaceChildren(el('h3',r.lab+' · '+r.finalTotal+' / 100'));const feedback=r.feedback||{};
+ for(const [i,x] of (feedback.checkpoints||[]).entries())box.append(el('p','Checkpoint '+(i+1)+': '+x.score+' / 20 — '+(x.feedback||'No additional feedback.')));
+ if(feedback.overall)box.append(el('p',feedback.overall));box.scrollIntoView({block:'nearest'});
+}
+function viewRecord(id){
+ if(busy)return;
+ if(opened&&!approved()&&!window.confirm('Leave this review? Unsaved grading edits will be lost.'))return;
+ flag(true);status('globalStatus','Loading submission…');
+ rpc('openSubmission',[id],data=>{opened=data;result=null;renderReview();flag(false);status('globalStatus','');$('review').scrollIntoView({block:'start'})},msg=>{flag(false);status('globalStatus',msg,'error')});
+}
+function renderReview(){
+ $('review').hidden=false;const r=opened.summary,sub=opened.submission;
+ $('labTitle').textContent=r.lab;
+ $('submissionInfo').textContent=r.username+' · '+(r.course||'No course')+' · '+r.status+' · '+r.id;
+ $('formative').textContent='Recalculated formative checks: '+r.completed+'/5 complete · '+r.firstCorrect+'/5 first correct · '+r.mastered+'/5 mastered. These do not authenticate work.';
+ $('aiTotal').textContent='—';$('model').textContent='';$('aiOverall').hidden=true;$('aiOverall').textContent='';$('aiPanel').hidden=approved();$('aiPanel').open=false;
+ $('packet').value=opened.packet;$('consent').checked=false;$('confirm').checked=false;$('overall').value=opened.approved?.overall||'';status('aiStatus','');status('saveStatus','');
+ $('checkpoints').replaceChildren();
+ fields=opened.rubric.steps.map((t,i)=>{
+  const row=el('div',undefined,'checkpoint'),s=sub.steps[t.id],packet=JSON.parse(opened.packet).steps[i],prev=opened.approved?.checkpoints?.[i];
+  row.append(el('h3',(i+1)+'. '+t.title),el('p',t.rubric));
+  const details=el('details'),summary=el('summary','Inspect original question, response and evidence');details.append(summary,el('p',t.prompt),el('p','Knowledge check: '+t.knowledge.prompt),el('p','Student answer: '+(t.knowledge.type==='choice'?t.knowledge.options[Number(s.answer)]||'(none)':s.answer)),el('div',s.response||'(No response.)','evidence'));
+  if(packet.artifact){details.append(el('p','Structural checks: '+packet.artifact.details.join(' · ')));if(s.artifact){details.append(el('p','Attached file: '+s.artifact.name),el('pre',s.artifact.text));}}
+  row.append(details);
+  const ai=el('div','','ai-feedback');ai.hidden=true;row.append(ai);
+  const l=el('label','Final score / 20');l.htmlFor='score'+i;const score=el('input');score.id='score'+i;score.type='number';score.min=0;score.max=20;score.step=.5;score.className='score';score.value=prev?.score??'';score.oninput=()=>{$('confirm').checked=false;refreshControls()};
+  const fl=el('label','Final checkpoint feedback');fl.htmlFor='feedback'+i;const note=el('textarea');note.id='feedback'+i;note.maxLength=2000;note.value=prev?.feedback||'';note.oninput=()=>{$('confirm').checked=false;refreshControls()};row.append(l,score,fl,note);$('checkpoints').append(row);
+  return {id:t.id,score,feedback:note,ai};
+ });
+ if(approved()){$('aiTotal').textContent=r.aiTotal===null?'—':r.aiTotal+' / 100';status('saveStatus','Approved and available to the student.','good')}
+ refreshControls();
+}
+$('studentFile').onchange=refreshControls;
+$('uploadBtn').onclick=async()=>{if(busy)return;const file=$('studentFile').files[0];if(!file)return;if(file.size>1500000){status('uploadStatus','Submission file is too large (1.5 MB).','error');return}
+ flag(true);status('uploadStatus','Checking and saving submission…');
+ try{const text=await file.text();rpc('submitLab',[text],r=>{$('studentFile').value='';flag(false);status('uploadStatus','Submitted: '+r.lab+' · '+r.id,'good');loadRecords()},msg=>{flag(false);status('uploadStatus',msg,'error')});}catch(e){flag(false);status('uploadStatus',e.message,'error')}
+};
+$('packet').oninput=()=>{$('consent').checked=false;refreshControls()};
+$('consent').onchange=refreshControls;$('confirm').onchange=refreshControls;$('overall').oninput=()=>{$('confirm').checked=false;refreshControls()};
+$('suggest').onclick=()=>{
+ if($('suggest').disabled)return;
+ if(fields.some(f=>f.score.value||f.feedback.value)&&!window.confirm('Replace current scores and feedback with AI suggestions?'))return;
+ flag(true);status('aiStatus','AI grading in progress…');
+ rpc('requestAI',[opened.summary.id,$('packet').value],data=>{
+  result=data;const g=data.draft.grade;$('aiTotal').textContent=g.checkpoints.reduce((n,c)=>n+c.score,0)+' / 100';$('model').textContent='Model: '+data.draft.model;$('aiOverall').hidden=false;$('aiOverall').textContent=g.overall;$('overall').value=g.overall;
+  for(const [i,c] of g.checkpoints.entries()){const f=fields[i];f.ai.hidden=false;f.ai.textContent='AI: '+c.score+' / 20 — '+c.feedback+(c.evidence_gap?'\nEvidence gap: '+c.evidence_gap:'');f.score.value=c.score;f.feedback.value=(c.feedback+(c.evidence_gap?'\nEvidence gap: '+c.evidence_gap:'')).slice(0,2000)}
+  $('confirm').checked=false;flag(false);status('aiStatus','Review all suggestions before approving.','good')
+ },msg=>{flag(false);status('aiStatus',msg,'error')});
+};
+$('save').onclick=()=>{
+ if($('save').disabled)return;flag(true);status('saveStatus','Saving final grade…');
+ const request={id:opened.summary.id,serialized:result?.serialized||'',signature:result?.signature||'',overall:$('overall').value,final:fields.map(f=>({id:f.id,score:Number(f.score.value),feedback:f.feedback.value}))};
+ rpc('approveSubmission',[request],r=>{opened.summary.status='Approved';$('aiPanel').hidden=true;flag(false);status('saveStatus','Saved and released: '+r.total+' / 100','good');loadRecords()},msg=>{flag(false);status('saveStatus',msg,'error')});
+};
+$('closeReview').onclick=()=>{if(!approved()&&!window.confirm('Discard unsaved review edits?'))return;opened=null;result=null;fields=[];$('review').hidden=true;refreshControls()};
+$('filter').onchange=renderRows;$('search').oninput=renderRows;$('refreshBtn').onclick=loadRecords;
+rpc('getProfile',[],p=>{profile=p;$('identity').textContent=p.username+' · '+p.email+' · '+p.role+(p.course?' · '+p.course:'');$('pageTitle').textContent=p.role==='teacher'?'Teacher grading dashboard':'Student submission portal';$('subtitle').textContent=p.role==='teacher'?'Review submitted experiments and save instructor-approved grades.':'Submit lab results and check your approved grades.';$(p.role==='teacher'?'teacherView':'studentView').hidden=false;$('refreshBtn').hidden=false;loadRecords()},msg=>status('globalStatus',msg,'error'));
+</script></body></html>

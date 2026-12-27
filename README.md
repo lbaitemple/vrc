@@ -1,4 +1,4 @@
-# Virtual Robotic Cell Laboratory (VRCL) · v0.6.7
+# Virtual Robotic Cell Laboratory (VRCL) · v0.6.8
 
 Temple-focused teaching prototype with a video-based component encyclopedia, 2D conceptual designer, guided labs, an independent SCARA robot programming studio as the primary simulator, a real MuJoCo 3D workcell studio as physics backup, and an Epson RC+ deployment lesson. Independent implementation inspired by the Virtual Power Lab educational workflow; the original VPL repository has not been modified.
 
@@ -11,6 +11,14 @@ python3 -m http.server 8000
 ```
 
 Open http://localhost:8000. Select **Robot Programming Studio** for the primary programming and placement environment or **MuJoCo Backup** for contact physics. To identify a physical Epson model, use the separate local bridge described below. Do not double-click layout.html directly: browser ES modules and WebAssembly need HTTP(S). For GitHub Pages, copy the **contents of the archive** into a separate repository root and enable Pages from main / root. No npm install, build step, API key, browser cross-origin isolation, or CDN is required. The single-threaded MuJoCo 3.17.0 WebAssembly module and Three.js renderer are included under vendor/. A WebGL-capable browser is needed.
+
+## V6.8: Student and teacher login + Google Sheets + optional AI grading
+
+The **Student & teacher login** page opens a private, domain-restricted Google Apps Script portal after you configure the deployment URL in portal-config.js. The private Google Sheet contains a Users roster (Google Email, Username, Role, Course, Active), Submissions (status, formative checks, suggested score, approved grade and feedback), and SubmissionData (normalized evidence). Google authenticates the account; the roster determines student or teacher permissions. The instructor creates usernames and courses in the Users worksheet; never store passwords.
+
+Students upload completed experiment JSON files and can view only their own approved results. Teachers review submissions for their course, score each of the five existing 20-point rubric criteria manually or via AI suggestions, revise scores and feedback, and approve grades. The gradebook, OpenAI key and script remain private. No key is needed for manual grading. OpenAI is used only after the teacher reviews/redacts a packet and consents. The original offline submission and instructor review are preserved.
+
+See [Google Apps Script setup](google-apps-script/SETUP.md) and the included source files. A same-domain Google Workspace owner and live deployment are required; if Google cannot verify a visitor email the app denies access. Do not deploy publicly to work around account restrictions. GitHub Pages needs only the portal URL, never credentials.
 
 ## V6.7: order the experiment catalog by lab number
 
