@@ -4,6 +4,15 @@ const v=(id,title,publisher,observe)=>({id,title,publisher,observe});
 const ref=(name,url)=>({name,url});
 export const ARTICLES=[
 {
+ id:'overview',name:'Robotic Cell Overview',category:'Getting started',type:'Video tour',
+ intro:'Follow a die through Temple University’s dual robot cell. See how two Epson robots, a conveyor and pickup sensors work together.',
+ videos:[{src:'media/overview.mp4',poster:'media/overview.jpg',publisher:'Temple dual robot cell'}],
+ capabilities:[
+ ['Load the belt','One robot uses its pneumatic gripper to move dice from a rack onto the Dorner conveyor.'],
+ ['Fill the opposite rack','A sensor detects each die at the pickup point. The receiving robot lifts it off the belt and places it in the rack.'],
+ ['Reverse direction','Once the rack is full, the conveyor reverses and the robots switch roles. The PLC coordinates the cycle.']]
+},
+{
  id:'epson',name:'Epson industrial robots',category:'Robots',type:'Motion system',intro:'An industrial robot moves a tool through programmed positions and orientations. Epson offers compact SCARA robots for fast planar handling and articulated six-axis robots for tasks that require more flexible approach directions.',
  videos:[
  v('BDRWN_bDdU4','Epson Robots | All-in-One Series Lineup','Epson America','Compare the compact SCARA and six-axis configurations and where a built-in controller reduces cabinet space.'),
