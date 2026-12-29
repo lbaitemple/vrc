@@ -10,7 +10,7 @@ const chosen=()=>new URLSearchParams(location.search).get('component');
 let active=ARTICLES.find(a=>a.id===chosen())||null;
 function thumbnail(video,kind){
  let panel=el('div',{cls:kind});let fallback=el('span',{cls:'thumb-fallback',text:'▶ '+video.publisher});panel.append(fallback);
- let img=el('img',{attrs:{src:'https://i.ytimg.com/vi/'+video.id+'/hqdefault.jpg',alt:'',loading:'lazy',decoding:'async',referrerpolicy:'strict-origin-when-cross-origin'}});img.onerror=()=>img.remove();panel.append(img);return panel;
+ let img=el('img',{attrs:{src:video.poster||'https://i.ytimg.com/vi/'+video.id+'/hqdefault.jpg',alt:'',loading:'lazy',decoding:'async',referrerpolicy:'strict-origin-when-cross-origin'}});img.onerror=()=>img.remove();panel.append(img);return panel;
 }
 function videoCard(v){
  let box=el('div',{cls:'video-card'}), player=thumbnail(v,'video-player'),button=el('button',{cls:'play',text:'▶ Play video',attrs:{type:'button','aria-label':'Play '+v.title}});player.append(button);
@@ -25,9 +25,9 @@ function renderNav(){
  if(!entries.length)root.append(el('p',{cls:'quiet',text:'No matching entries.'}));
 }
 function showCatalog(){
- active=null;$('article').hidden=true;$('catalog').hidden=false;document.title='Robotic Cell Encyclopedia | VRCL';let root=$('catalog');root.replaceChildren();
+ active=null;$('article').replaceChildren();$('article').hidden=true;$('catalog').hidden=false;document.title='Robotic Cell Encyclopedia | VRCL';let root=$('catalog');root.replaceChildren();
  let header=el('div',{cls:'enc-heading'});header.append(el('h1',{text:'Robotic Cell Encyclopedia'}),el('p',{text:'Explore real industrial components, watch demonstrations, compare capabilities, and learn how each device fits into a manufacturing cell.'}));
- let entries=matchArticles();header.append(el('p',{cls:'quiet',text:entries.length+' of '+ARTICLES.length+' components'}));root.append(header);
+ let entries=matchArticles();header.append(el('p',{cls:'quiet',text:entries.length+' of '+ARTICLES.length+' entries'}));root.append(header);
  let grid=el('div',{cls:'enc-catalog-grid'});for(let a of entries){let card=link('',urlFor(a.id),'entry-card'),thumb=thumbnail(a.videos[0],'thumb');thumb.append(el('span',{cls:'thumb-play',text:'▶ '+a.videos.length+' video'+(a.videos.length>1?'s':'')}));let body=el('div',{cls:'entry-body'});body.append(el('span',{cls:'category',text:a.category}),el('h2',{text:a.name}),el('p',{text:a.intro}),el('span',{cls:'entry-link',text:'Read article →'}));card.append(thumb,body);grid.append(card)}if(entries.length)root.append(grid);else root.append(el('div',{cls:'no-results',text:'No results. Try a broader search or choose All categories.'}));renderNav();
 }
 function section(id,title){let s=el('section',{cls:'article-section',attrs:{id}});s.append(el('h2',{text:title}));return s}
@@ -36,6 +36,21 @@ function showArticle(a){
  active=a;document.title=a.name+' | VRCL Encyclopedia';$('catalog').hidden=true;let root=$('article');root.hidden=false;root.className='enc-article';root.replaceChildren();
  let crumb=el('div',{cls:'breadcrumb'});crumb.append(link('Encyclopedia','encyclopedia.html'),document.createTextNode(' / '+a.category));
  root.append(crumb,el('h1',{text:a.name}),el('p',{cls:'subtitle',text:a.intro}));
+ if(a.id==='overview'){
+  const clip=a.videos[0];
+  const video=el('video',{cls:'overview-player',attrs:{controls:'',playsinline:'',preload:'metadata',poster:clip.poster,src:clip.src,'aria-label':a.name}});
+  root.append(video,outside('Open the one-minute video in a new tab',clip.src));
+  const cycle=section('cycle','How the robots pass the dice');
+  cycle.append(definitions(a.capabilities));
+  const related=section('related','Explore the equipment');
+  for(const id of ['epson','conv','grip','plc','guard']){
+   const item=ARTICLES.find(entry=>entry.id===id);
+   related.append(link(item.name,urlFor(id),'enc-navlink'));
+  }
+  root.append(cycle,related);
+  renderNav();
+  return;
+ }
  let action=el('div',{cls:'article-action'});action.append(link(a.labLabel,a.lab,'btn'));if(a.id==='epson')action.append(link('Epson RC+ deployment guide','epson.html','button secondary'));root.append(action);
  let toc=[['videos','Videos'],...(a.variants?[['models','Epson model comparison']]:[]),['capabilities','Capabilities'],['role','Cell placement'],['integration','Interfaces'],['design','Selection criteria'],['exercise','Student exercise'],['knowledge','Knowledge check'],['references','References']];
  let nav=el('nav',{cls:'article-toc',attrs:{'aria-label':'Article sections'}});nav.style.background='none';nav.style.paddingInline='0';for(let [id,s] of toc){let item=link(s,'#'+id);item.style.color='var(--cherry)';item.style.border='none';item.style.padding='0';nav.append(item)}root.append(nav);
